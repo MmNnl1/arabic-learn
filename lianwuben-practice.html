@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>连五本 · 章节练习</title>
+<style>
+  :root{--bg:#0c1220;--card:#141d31;--line:#2b3a58;--text:#e8eef8;--muted:#9fb0c7;--gold:#c9a227;--ok:#22c55e;--bad:#ef4444}
+  *{box-sizing:border-box}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);margin:0;padding:20px;line-height:1.7}
+  .wrap{max-width:860px;margin:0 auto}
+  a{color:var(--gold)}
+  h1{font-size:1.6rem;margin:.2em 0}
+  .sub{color:var(--muted)}
+  .nav{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+  .nav a{padding:7px 14px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--text);font-size:.9rem}
+  .nav a:hover{border-color:var(--gold)}
+  section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:18px 0}
+  h2{margin:.1em 0 .3em;font-size:1.25rem}
+  .ar{font-family:"Traditional Arabic",serif;direction:rtl;unicode-bidi:isolate}
+  .pages{color:var(--muted);font-size:.9rem}
+  .points{margin:.6em 0;padding-left:1.2em;color:#d5deee}
+  .q{border-top:1px solid var(--line);padding:14px 0}
+  .q p{margin:.2em 0 .6em;font-weight:600}
+  .opts{display:flex;flex-wrap:wrap;gap:8px}
+  .opt{padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:#0f1729;color:var(--text);cursor:pointer;font-size:1rem}
+  .opt .ar{font-size:1.15rem}
+  .opt.right{border-color:var(--ok);background:rgba(34,197,94,.15)}
+  .opt.wrong{border-color:var(--bad);background:rgba(239,68,68,.15)}
+  .opt:disabled{cursor:default;opacity:.85}
+  .why{display:none;color:var(--muted);font-size:.92rem;margin-top:8px}
+  .why.show{display:block}
+  .score{font-weight:700;color:var(--gold)}
+  .btn{display:inline-block;padding:9px 18px;border-radius:999px;background:var(--gold);color:#14100a;font-weight:700;text-decoration:none;border:none;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p><a href="index.html">← 返回阿拉伯语学习首页</a> · <a href="lianwuben.html">连五本原版 PDF</a></p>
+  <h1>连五本 · 章节练习</h1>
+  <p class="sub">《连五本》由五本汇集而成：前三本讲词法（帅尔夫），后两本讲句法（奈哈卧）。下面按五本拆成五章，每章先看要点，再做练习；点「看原书」可跳到 PDF 对应页。</p>
+  <div class="nav">
+    <a href="#book1">第一本 帅尔夫</a><a href="#book2">第二本 穆阿兹</a><a href="#book3">第三本 赞加尼</a><a href="#book4">第四本 阿瓦米来</a><a href="#book5">第五本 米苏巴哈</a>
+  </div>
+  <p>总成绩：<span class="score" id="totalScore">0 / 0</span> <button class="btn" id="reset" type="button">重新开始</button></p>
+  <div id="chapters"></div>
+  <p class="sub">练习题为配合原书内容的自测题，答案以现代标准阿拉伯语词法、句法通则为准；与经堂讲法有出入处，以原书和老师讲解为准。</p>
+</div>
+<script>
+"use strict";
+var CHAPTERS = [
+  {
+    id:"book1", title:"第一本《帅尔夫》· 动词的二十二门", pdfPage:5,
+    intro:"词法入门：动词按词根字母数和增减，分为二十二门。三母简式六门是根基，先把过去式与现在式中间字母的元音对上号。",
+    points:[
+      "三母简式六门：نَصَرَ يَنْصُرُ（帮助）、ضَرَبَ يَضْرِبُ（打）、فَتَحَ يَفْتَحُ（打开）、عَلِمَ يَعْلَمُ（知道）、حَسُنَ يَحْسُنُ（美好）、حَسِبَ يَحْسِبُ（以为）",
+      "三母增式常见门：أَفْعَلَ（如 أَكْرَمَ يُكْرِمُ 款待）、فَعَّلَ、فَاعَلَ、تَفَعَّلَ、اِفْتَعَلَ、اِسْتَفْعَلَ（如 اِسْتَغْفَرَ 求饶恕）",
+      "派生词：主动名词 نَاصِر、被动名词 مَنْصُور、词根 نَصْر、命令式 اُنْصُرْ"
+    ],
+    questions:[
+      {q:"نَصَرَ 的现在式是？", opts:["يَنْصُرُ","يَنْصِرُ","يَنْصَرُ"], a:0, why:"نصر 是第一门（过去开、现在合）：نَصَرَ يَنْصُرُ。"},
+      {q:"ضَرَبَ（打）的现在式是？", opts:["يَضْرُبُ","يَضْرِبُ","يَضْرَبُ"], a:1, why:"ضرب 是第二门（过去开、现在齐）：ضَرَبَ يَضْرِبُ。"},
+      {q:"فَتَحَ（打开）的现在式是？", opts:["يَفْتِحُ","يَفْتُحُ","يَفْتَحُ"], a:2, why:"فتح 是第三门（过去、现在都开口）：فَتَحَ يَفْتَحُ。"},
+      {q:"عَلِمَ（知道）的现在式是？", opts:["يَعْلَمُ","يَعْلِمُ","يَعْلُمُ"], a:0, why:"علم 是第四门（过去齐、现在开）：عَلِمَ يَعْلَمُ。"},
+      {q:"أَكْرَمَ يُكْرِمُ 属于哪一门？", opts:["三母简式","أَفْعَلَ 增式门","四母简式"], a:1, why:"أكرم 是在三母词根 كرم 前加 همزة 的增式，词根为 إِكْرَام。"},
+      {q:"نَصَرَ 的被动名词（被帮助的人）是？", opts:["نَاصِر","مَنْصُور","نَصْر"], a:1, why:"三母简式被动名词是 مَفْعُول 型：مَنْصُور；نَاصِر 是主动名词，نَصْر 是词根。"},
+      {q:"命令式「你帮助吧！」是？", opts:["اُنْصُرْ","اِنْصِرْ","يَنْصُرُ"], a:0, why:"命令式由现在式去掉前缀、词尾标静符构成，中间字母合口时前面加 اُ：اُنْصُرْ。"}
+    ]
+  },
+  {
+    id:"book2", title:"第二本《穆阿兹》· 柔母与变化的原因", pdfPage:101,
+    intro:"讲动词词形为什么会变：词根里带柔母（ا و ي）的词叫柔母型，位置不同，变法不同；两个相同字母相连的叫重母型。",
+    points:[
+      "首柔型：词根首字母是柔母，如 وَجَدَ يَجِدُ（找到），现在式常省去 و",
+      "中柔型：中间字母是柔母，如 قَالَ يَقُولُ（说）、بَاعَ يَبِيعُ（卖）",
+      "尾柔型：末字母是柔母，如 دَعَا يَدْعُو（祈求）、رَمَى يَرْمِي（投掷）",
+      "重母型：第二、三字母相同，如 مَدَّ يَمُدُّ（伸展）"
+    ],
+    questions:[
+      {q:"قَالَ（说）属于哪一类？", opts:["首柔型","中柔型","尾柔型"], a:1, why:"قال 的词根是 قول，中间字母 و 是柔母，所以是中柔型，现在式 يَقُولُ。"},
+      {q:"دَعَا（祈求）属于哪一类？", opts:["中柔型","重母型","尾柔型"], a:2, why:"دعا 词根 دعو，末字母是柔母，是尾柔型，现在式 يَدْعُو。"},
+      {q:"وَجَدَ（找到）的现在式是？", opts:["يَوْجِدُ","يَجِدُ","يَجُدُ"], a:1, why:"首柔型现在式常省去首字母 و：وَجَدَ يَجِدُ。"},
+      {q:"مَدَّ يَمُدُّ 属于哪一类？", opts:["重母型","首柔型","健全型"], a:0, why:"مدّ 的第二、三字母同为 د 并叠读，是重母型。"},
+      {q:"بَاعَ（卖）的现在式是？", opts:["يَبُوعُ","يَبِيعُ","يَبْعُ"], a:1, why:"باع 词根 بيع，中柔型，现在式 يَبِيعُ。"},
+      {q:"رَمَى（投掷）的现在式是？", opts:["يَرْمِي","يَرْمُو","يَرْمَى"], a:0, why:"رمى 词根 رمي，尾柔型，现在式 يَرْمِي。"}
+    ]
+  },
+  {
+    id:"book3", title:"第三本《赞加尼》· 变位与人称", pdfPage:183,
+    intro:"把动词按人称、性、数变到底：过去式加后缀，现在式加前缀和后缀；五种现在式（الأفعال الخمسة）在标开口、标静符时要删去 ن。",
+    points:[
+      "过去式：نَصَرْتُ（我帮助了）、نَصَرْنَا（我们）、نَصَرُوا（他们）",
+      "现在式：يَنْصُرُونَ（他们正在帮助）、تَنْصُرِينَ（你〔阴〕正在帮助）",
+      "لَمْ + 现在式标静符表否定过去：لَمْ يَنْصُرُوا；لَنْ + 现在式标开口表否定将来：لَنْ يَنْصُرَ"
+    ],
+    questions:[
+      {q:"「我帮助了」是？", opts:["نَصَرْتُ","نَصَرْتَ","نَصَرْنَا"], a:0, why:"过去式第一人称单数后缀是 تُ：نَصَرْتُ；نَصَرْتَ 是「你（阳）」，نَصَرْنَا 是「我们」。"},
+      {q:"「他们正在帮助」是？", opts:["يَنْصُرُ","يَنْصُرُونَ","يَنْصُرْنَ"], a:1, why:"阳性复数现在式后缀是 ونَ：يَنْصُرُونَ。"},
+      {q:"「你（阴性）正在帮助」是？", opts:["تَنْصُرُ","تَنْصُرِينَ","تَنْصُرْنَ"], a:1, why:"阴性单数第二人称现在式是 تَفْعَلِينَ 型：تَنْصُرِينَ。"},
+      {q:"لَمْ يَنْصُرُوا 为什么没有 ن？", opts:["拼写省略","标静符时五种现在式删去 ن","因为是过去式"], a:1, why:"لم 使现在式标静符，五种现在式（带 ون/ين/ان 的）以删去 ن 为标志。"},
+      {q:"لَنْ ___ （他绝不会帮助）应填？", opts:["يَنْصُرُ","يَنْصُرَ","يَنْصُرْ"], a:1, why:"لن 使现在式标开口：لَنْ يَنْصُرَ。"},
+      {q:"命令式「你们（阳）帮助吧！」是？", opts:["اُنْصُرُوا","اُنْصُرْ","تَنْصُرُونَ"], a:0, why:"阳性复数命令式是 اُفْعُلُوا 型：اُنْصُرُوا。"}
+    ]
+  },
+  {
+    id:"book4", title:"第四本《阿瓦米来》· 一百个工具词", pdfPage:232,
+    intro:"句法入门：支配词尾变化的工具词（عوامل）共一百个。先掌握最常用的：介词使名词标齐齿，إنّ 和 كان 各改一头，لم、لن 管现在式。",
+    points:[
+      "介词（حروف الجر）：مِنْ 从、إِلَى 到、عَنْ 关于、عَلَى 在…上、فِي 在…里、بِ 用、لِ 为、كَ 像——后面的名词标齐齿（属格）",
+      "إِنَّ 及其姐妹：使主语标开口、述语标合口：إِنَّ الْعِلْمَ نَافِعٌ（知识确是有益的）",
+      "كَانَ 及其姐妹：使主语标合口、述语标开口：كَانَ الْجَوُّ جَمِيلًا（天气曾是晴好的）"
+    ],
+    questions:[
+      {q:"فِي الْمَسْجِدِ 中 الْمَسْجِدِ 为什么标齐齿？", opts:["因为是主语","因为介词 في 支配它","因为是宾语"], a:1, why:"介词后面的名词一律标齐齿（属格）：فِي الْمَسْجِدِ（在清真寺里）。"},
+      {q:"إِنَّ الْعِلْمَ نَافِعٌ 中 الْعِلْمَ 标开口，是因为？", opts:["إنّ 使它的名词标开口","它是宾语","它是定语"], a:0, why:"إنّ 及其姐妹使名词性句子的主语标开口、述语保持合口。"},
+      {q:"كَانَ الْجَوُّ جَمِيلًا 中 جَمِيلًا 标开口，是因为？", opts:["它是状语","كان 使它的述语标开口","它是区分语"], a:1, why:"كان 及其姐妹使主语标合口、述语标开口。"},
+      {q:"لَمْ يَذْهَبْ 的意思是？", opts:["他将不去","他没有去","他不要去"], a:1, why:"لم + 标静符的现在式，否定过去：他没有去。"},
+      {q:"أُرِيدُ أَنْ أَتَعَلَّمَ 中 أَتَعَلَّمَ 标开口，是因为？", opts:["أنْ 使现在式标开口","它是命令式","前面有介词"], a:0, why:"أنْ 是使现在式标开口的工具词之一：我想学习。"},
+      {q:"ذَهَبْتُ إِلَى الْمَدْرَسَةِ 的意思是？", opts:["我从学校来","我在学校","我去学校了"], a:2, why:"إلى 表示方向「到」：我去学校了。"}
+    ]
+  },
+  {
+    id:"book5", title:"第五本《米苏巴哈》· 句法术语", pdfPage:265,
+    intro:"明灯一本，讲句法术语与成分：谁是主语、谁是宾语、词尾为什么这样标。把成分认准，读经文时句子就通了。",
+    points:[
+      "名词句：起语（مبتدأ）+ 述语（خبر），都标合口：الْعِلْمُ نُورٌ（知识是光）",
+      "动词句：动词 + 主语（فاعل，合口）+ 宾语（مفعول به，开口）：كَتَبَ الطَّالِبُ الدَّرْسَ",
+      "正偏组合：偏次（مضاف إليه）标齐齿：كِتَابُ الطَّالِبِ（学生的书）；定语（نعت）随被修饰词变化"
+    ],
+    questions:[
+      {q:"الْعِلْمُ نُورٌ 中 نُورٌ 是什么成分？", opts:["主语（فاعل）","述语（خبر）","宾语"], a:1, why:"这是名词句：العلم 是起语，نور 是述语，两者都标合口。"},
+      {q:"كَتَبَ الطَّالِبُ الدَّرْسَ 中 الدَّرْسَ 标开口，因为它是？", opts:["宾语（مفعول به）","主语","偏次"], a:0, why:"动作的承受者是宾语，标开口：学生写了功课。"},
+      {q:"كِتَابُ الطَّالِبِ 中 الطَّالِبِ 标齐齿，因为它是？", opts:["定语","偏次（مضاف إليه）","状语"], a:1, why:"正偏组合中后一个名词是偏次，标齐齿：学生的书。"},
+      {q:"جَاءَ الطَّالِبُ الْمُجْتَهِدُ 中 الْمُجْتَهِدُ 标合口，因为它是？", opts:["宾语","定语，随被修饰词","起语"], a:1, why:"定语（نعت）在格位上跟随被修饰的名词：勤奋的学生来了。"},
+      {q:"جَاءَ الطَّالِبُ ضَاحِكًا 中 ضَاحِكًا 是什么成分？", opts:["状语（حال），标开口","宾语","区分语"], a:0, why:"说明动作发生时状态的词是状语，标开口：学生笑着来了。"},
+      {q:"动词句中主语（فاعل）的格位是？", opts:["开口","齐齿","合口"], a:2, why:"主语永远标合口（主格），这是句法的基本标志之一。"}
+    ]
+  }
+];
+
+var answered = {}, correct = 0, total = 0;
+CHAPTERS.forEach(function(c){ total += c.questions.length; });
+var box = document.getElementById("chapters");
+function arify(s){
+  return s.replace(/[\u0600-\u06FF][\u0600-\u06FF\s\u064B-\u0652]*/g, function(m){
+    return '<span class="ar" lang="ar">' + m.trim() + "</span> ";
+  });
+}
+function updateScore(){
+  document.getElementById("totalScore").textContent = correct + " / " + total;
+}
+CHAPTERS.forEach(function(ch){
+  var sec = document.createElement("section"); sec.id = ch.id;
+  var html = "<h2>" + ch.title + "</h2>"
+    + '<p class="pages">原书约第 ' + ch.pdfPage + ' 页起 · <a href="lianwuben.pdf#page=' + ch.pdfPage + '" target="_blank" rel="noopener">看原书这一本</a></p>'
+    + "<p>" + arify(ch.intro) + "</p><ul class='points'>";
+  ch.points.forEach(function(p){ html += "<li>" + arify(p) + "</li>"; });
+  html += "</ul>";
+  sec.innerHTML = html;
+  ch.questions.forEach(function(q, qi){
+    var div = document.createElement("div"); div.className = "q";
+    div.innerHTML = "<p>" + (qi + 1) + ". " + arify(q.q) + "</p>";
+    var opts = document.createElement("div"); opts.className = "opts";
+    var why = document.createElement("div"); why.className = "why"; why.innerHTML = arify(q.why);
+    q.opts.forEach(function(o, oi){
+      var b = document.createElement("button"); b.type = "button"; b.className = "opt";
+      b.innerHTML = arify(o);
+      b.addEventListener("click", function(){
+        var key = ch.id + "-" + qi;
+        if (answered[key]) return;
+        answered[key] = true;
+        var btns = opts.querySelectorAll(".opt");
+        btns.forEach(function(x){ x.disabled = true; });
+        btns[q.a].classList.add("right");
+        if (oi === q.a) { correct++; } else { b.classList.add("wrong"); }
+        why.classList.add("show");
+        updateScore();
+      });
+      opts.appendChild(b);
+    });
+    div.appendChild(opts); div.appendChild(why);
+    sec.appendChild(div);
+  });
+  box.appendChild(sec);
+});
+document.getElementById("reset").addEventListener("click", function(){ location.reload(); });
+updateScore();
+</script>
+</body>
+</html>
