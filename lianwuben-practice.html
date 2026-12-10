@@ -3,59 +3,168 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>连五本 · 章节练习</title>
+<title>连五本 · 闯关练习</title>
 <style>
-  :root{--bg:#0c1220;--card:#141d31;--line:#2b3a58;--text:#e8eef8;--muted:#9fb0c7;--gold:#c9a227;--ok:#22c55e;--bad:#ef4444}
-  *{box-sizing:border-box}
-  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);margin:0;padding:20px;line-height:1.7}
+  :root{--bg:#0c1220;--card:#141d31;--line:#2b3a58;--text:#e8eef8;--muted:#9fb0c7;--gold:#c9a227;--gold2:#f2d06b;--ok:#22c55e;--bad:#ef4444}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:radial-gradient(900px 500px at 50% -10%,#1b2a4a 0,var(--bg) 60%);color:var(--text);margin:0;padding:20px 16px 40px;line-height:1.7}
   .wrap{max-width:860px;margin:0 auto}
   a{color:var(--gold)}
-  h1{font-size:1.6rem;margin:.2em 0}
-  .sub{color:var(--muted)}
-  .nav{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
-  .nav a{padding:7px 14px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--text);font-size:.9rem}
-  .nav a:hover{border-color:var(--gold)}
-  section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:18px 0}
-  h2{margin:.1em 0 .3em;font-size:1.25rem}
+  h1{font-size:1.7rem;margin:.2em 0;text-align:center}
+  .sub{color:var(--muted);text-align:center}
+  .orn{text-align:center;color:var(--gold);letter-spacing:.6em;font-size:1rem;margin:2px 0 8px}
   .ar{font-family:"Traditional Arabic",serif;direction:rtl;unicode-bidi:isolate}
+  .btn{position:relative;overflow:hidden;display:inline-block;padding:10px 20px;border-radius:999px;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#14100a;font-weight:700;text-decoration:none;border:none;cursor:pointer;font-size:1rem;transition:transform .12s ease,box-shadow .12s ease;box-shadow:0 2px 10px rgba(201,162,39,.35)}
+  .btn:active{transform:scale(.94)}
+  .btn.ghost{background:#0f1729;color:var(--text);border:1px solid var(--line);box-shadow:none}
+  .btn.big{font-size:1.1rem;padding:13px 28px}
+  .ripple{position:absolute;border-radius:50%;background:rgba(242,208,107,.55);transform:scale(0);animation:rip .55s ease-out forwards;pointer-events:none}
+  @keyframes rip{to{transform:scale(3.2);opacity:0}}
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center}
+  .stat .v{font-size:1.25rem;font-weight:800;color:var(--gold2)}
+  .stat .k{font-size:.8rem;color:var(--muted)}
+  .bar{height:12px;background:#0f1729;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+  .bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:999px;transition:width .6s ease}
+  .barwrap{margin:6px 0 16px}
+  .barwrap .lab{display:flex;justify-content:space-between;color:var(--muted);font-size:.88rem;margin-bottom:5px}
+  /* badge wall */
+  .wall{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:16px 0}
+  .wall h3{margin:.1em 0 .6em;color:var(--gold)}
+  .badges{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .badge{text-align:center;padding:10px 4px;border-radius:14px;background:#0f1729;border:1px solid var(--line)}
+  .badge .ic{font-size:1.9rem;line-height:1.2}
+  .badge .nm{font-size:.82rem;font-weight:700}
+  .badge .ds{font-size:.72rem;color:var(--muted);line-height:1.4}
+  .badge.locked{opacity:.38;filter:grayscale(1)}
+  .badge.got{border-color:var(--gold);box-shadow:0 0 12px rgba(201,162,39,.35)}
+  /* quiz entry */
+  .quiz-entry{margin:18px 0;text-align:center;background:linear-gradient(135deg,#1d2c4f,#13203a);border:1px solid var(--gold);border-radius:18px;padding:18px 14px;box-shadow:0 0 18px rgba(201,162,39,.25)}
+  .quiz-entry p{margin:.3em 0 .8em;color:var(--muted)}
+  /* level map */
+  .map{display:flex;flex-direction:column;gap:0;margin:10px 0}
+  .level{position:relative;background:var(--card);border:1px solid var(--line);border-radius:90px 90px 18px 18px;padding:22px 20px 16px;margin:0 auto;width:min(560px,100%);text-align:center;cursor:pointer;overflow:hidden;transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease}
+  .level:hover{border-color:var(--gold);transform:translateY(-2px)}
+  .level:active{transform:scale(.97)}
+  .level.passed{border-color:var(--gold);box-shadow:0 0 16px rgba(201,162,39,.3)}
+  .level .no{font-size:.85rem;color:var(--gold);letter-spacing:.35em}
+  .level h2{margin:.15em 0 .25em;font-size:1.3rem}
+  .level .theme{color:var(--muted);font-size:.92rem;margin:.2em 0}
+  .level .meta{font-size:.9rem;margin:.45em 0}
+  .stars{color:var(--gold2);font-size:1.15rem;letter-spacing:.15em}
+  .stars .off{color:#3a4a6b}
+  .tag{display:inline-block;padding:2px 12px;border-radius:999px;border:1px solid var(--line);font-size:.82rem;margin:0 3px}
+  .tag.done{border-color:var(--ok);color:#7ee2a3}
+  .tag.perfect{border-color:var(--gold);color:var(--gold2)}
+  .connector{width:4px;height:30px;margin:0 auto;background:repeating-linear-gradient(180deg,var(--gold) 0 6px,transparent 6px 12px);opacity:.7}
+  /* level view */
+  section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0}
   .pages{color:var(--muted);font-size:.9rem}
   .points{margin:.6em 0;padding-left:1.2em;color:#d5deee}
-  .q{border-top:1px solid var(--line);padding:14px 0}
-  .q p{margin:.2em 0 .6em;font-weight:600}
-  .opts{display:flex;flex-wrap:wrap;gap:8px}
-  .opt{padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:#0f1729;color:var(--text);cursor:pointer;font-size:1rem}
-  .opt .ar{font-size:1.15rem}
-  .opt.right{border-color:var(--ok);background:rgba(34,197,94,.15)}
-  .opt.wrong{border-color:var(--bad);background:rgba(239,68,68,.15)}
-  .opt:disabled{cursor:default;opacity:.85}
-  .why{display:none;color:var(--muted);font-size:.92rem;margin-top:8px}
-  .why.show{display:block}
-  .score{font-weight:700;color:var(--gold)}
-  .teach{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:14px 0;background:#101a2e}
+  .teach{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:14px 0;background:#101a2e;overflow-x:auto}
   .teach h3,.practice h3{margin:.2em 0 .6em;color:var(--gold);font-size:1.05rem}
-  .teach table{width:100%;border-collapse:collapse;margin:10px 0;font-size:.95rem}
+  .teach table{width:100%;border-collapse:collapse;margin:10px 0;font-size:.95rem;min-width:420px}
   .teach th,.teach td{border:1px solid var(--line);padding:7px 9px;text-align:center}
   .teach th{background:#0f1729;color:var(--gold)}
   .teach .ar{font-size:1.2rem}
   .ex{background:#0f1729;border-radius:10px;padding:10px 14px;margin:10px 0}
   .ex .ar{font-size:1.3rem}
-  .practice{margin-top:18px}
-  .btn{display:inline-block;padding:9px 18px;border-radius:999px;background:var(--gold);color:#14100a;font-weight:700;text-decoration:none;border:none;cursor:pointer}
+  video{width:100%;border-radius:12px;background:#000}
+  .q{border-top:1px solid var(--line);padding:14px 0;position:relative}
+  .q p{margin:.2em 0 .6em;font-weight:600}
+  .opts{display:flex;flex-wrap:wrap;gap:8px}
+  .opt{position:relative;overflow:hidden;padding:9px 18px;border-radius:999px;border:1px solid var(--line);background:#0f1729;color:var(--text);cursor:pointer;font-size:1rem;transition:transform .12s ease}
+  .opt:active{transform:scale(.93)}
+  .opt .ar{font-size:1.15rem}
+  .opt.right{border-color:var(--ok);background:rgba(34,197,94,.18);animation:bounce .55s ease}
+  .opt.wrong{border-color:var(--bad);background:rgba(239,68,68,.16);animation:shake .45s ease}
+  .opt:disabled{cursor:default}
+  @keyframes bounce{0%{transform:scale(1)}35%{transform:scale(1.14)}65%{transform:scale(.96)}100%{transform:scale(1)}}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+  .why{display:none;color:var(--muted);font-size:.92rem;margin-top:8px}
+  .why.show{display:block}
+  .burst{position:absolute;pointer-events:none;font-size:1.1rem;color:var(--gold2);animation:burst .8s ease-out forwards;z-index:5}
+  @keyframes burst{0%{transform:translate(0,0) scale(.6);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.3) rotate(120deg);opacity:0}}
+  .result{display:none;text-align:center;border:1px solid var(--gold);border-radius:16px;padding:18px;margin:16px 0;background:#101a2e}
+  .result.show{display:block;animation:pop .45s ease}
+  @keyframes pop{0%{transform:scale(.85);opacity:0}100%{transform:scale(1);opacity:1}}
+  .navbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:16px 0}
+  /* quiz */
+  .quizhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .streak{font-weight:800;color:#ffb020;font-size:1.05rem}
+  .streak.hot{animation:bounce .5s ease}
+  .grade{font-size:3rem;font-weight:900;color:var(--gold2);line-height:1.1}
+  /* reward modal */
+  .modal{position:fixed;inset:0;background:rgba(4,8,18,.78);display:none;align-items:center;justify-content:center;z-index:50;padding:18px}
+  .modal.show{display:flex}
+  .modal .box{background:var(--card);border:2px solid var(--gold);border-radius:22px;padding:26px 22px;text-align:center;max-width:420px;width:100%;position:relative;overflow:hidden;animation:pop .45s ease;box-shadow:0 0 34px rgba(201,162,39,.45)}
+  .modal .bigic{font-size:4.2rem;line-height:1.15;animation:badgein .7s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes badgein{0%{transform:scale(0) rotate(-30deg)}100%{transform:scale(1) rotate(0)}}
+  .confetti{position:absolute;top:-24px;pointer-events:none;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(480px) rotate(340deg);opacity:.15}}
+  .hidden{display:none!important}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}.badges{grid-template-columns:repeat(2,1fr)}h1{font-size:1.45rem}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <p><a href="index.html">← 返回阿拉伯语学习首页</a> · <a href="lianwuben.html">连五本原版 PDF</a></p>
-  <h1>连五本 · 章节练习</h1>
-  <p class="sub">《连五本》由五本汇集而成：前三本讲词法（帅尔夫），后两本讲句法（奈哈卧）。下面按五本拆成五章，每章先教后学：先看讲解和例句，再做练习；点「看原书」可跳到 PDF 对应页。</p>
-  <div class="nav">
-    <a href="#book1">第一本 帅尔夫</a><a href="#book2">第二本 穆阿兹</a><a href="#book3">第三本 赞加尼</a><a href="#book4">第四本 阿瓦米来</a><a href="#book5">第五本 米苏巴哈</a>
+  <p style="text-align:center"><a href="index.html">← 阿拉伯语学习首页</a> · <a href="lianwuben.html">连五本原版 PDF</a></p>
+  <div class="orn">✦ ☾ ✦ ☾ ✦</div>
+  <h1>连五本 · 闯关练习</h1>
+  <p class="sub">五本五关，先教后学：每关先看视频讲解，再学讲解，最后做练习通关拿徽章。</p>
+
+  <!-- 关卡地图 -->
+  <div id="mapView">
+    <div class="stats">
+      <div class="stat"><div class="v" id="stStars">0/15</div><div class="k">⭐ 总星数</div></div>
+      <div class="stat"><div class="v" id="stCoins">0</div><div class="k">🪙 金币</div></div>
+      <div class="stat"><div class="v" id="stBadges">0/8</div><div class="k">🏅 徽章</div></div>
+      <div class="stat"><div class="v" id="stQuiz">—</div><div class="k">🎲 抽查最佳</div></div>
+    </div>
+    <div class="barwrap">
+      <div class="lab"><span>闯关进度</span><span id="progLab">已通关 0 / 5 关</span></div>
+      <div class="bar"><i id="progBar"></i></div>
+    </div>
+    <div class="quiz-entry">
+      <div style="font-size:1.25rem;font-weight:800">🎲 随机抽查</div>
+      <p>从五章 31 题里随机抽 10 题，选项顺序打乱，连对有火焰，答对赚金币，8 题以上得「抽查高手」徽章。</p>
+      <button class="btn big" id="quizStart" type="button">开始抽查</button>
+    </div>
+    <div class="quiz-entry" style="border-color:var(--line);box-shadow:none">
+      <div style="font-size:1.15rem;font-weight:800">🔁 今日复习</div>
+      <p id="reviewInfo">答错的题会自动进复习队列，按间隔提醒你重做：答错 10 分钟后，答对后 1 天 → 3 天 → 7 天。</p>
+      <button class="btn big" id="reviewStart" type="button">开始复习</button>
+    </div>
+    <div class="map" id="levelMap"></div>
+    <div class="wall">
+      <h3>🏅 我的徽章墙</h3>
+      <div class="badges" id="badgeWall"></div>
+      <p class="sub" style="font-size:.85rem">通关规则：答完全部题目且答对过半即通关得徽章；答对过半 1 星、75% 以上 2 星、全对 3 星并有完美标记。五关全通关得「连五本大满贯」奖杯。「已通关」≠「已掌握」：通关至少 1 天后复测仍通关，或该关复习题正确率 ≥80%（至少复习 3 题），才标「🎓 已掌握」。</p>
+    </div>
+    <p style="text-align:center"><button class="btn ghost" id="resetAll" type="button">重置全部进度与奖励</button></p>
+    <p class="sub" style="font-size:.85rem">练习题为配合原书内容的自测题，答案以现代标准阿拉伯语词法、句法通则为准；与经堂讲法有出入处，以原书和老师讲解为准。进度与奖励保存在本机浏览器。</p>
   </div>
-  <p>总成绩：<span class="score" id="totalScore">0 / 0</span> <button class="btn" id="reset" type="button">重新开始</button></p>
-  <div id="chapters"></div>
-  <p class="sub">练习题为配合原书内容的自测题，答案以现代标准阿拉伯语词法、句法通则为准；与经堂讲法有出入处，以原书和老师讲解为准。</p>
+
+  <!-- 单关 -->
+  <div id="levelView" class="hidden"></div>
+
+  <!-- 随机抽查 -->
+  <div id="quizView" class="hidden"></div>
 </div>
+
+<!-- 奖励弹窗 -->
+<div class="modal" id="rewardModal" role="dialog" aria-modal="true">
+  <div class="box" id="rewardBox">
+    <div class="bigic" id="rewardIcon">🏆</div>
+    <h2 id="rewardTitle" style="margin:.2em 0"></h2>
+    <p id="rewardText" style="color:var(--muted);margin:.3em 0 1em"></p>
+    <button class="btn" id="rewardClose" type="button">收下奖励</button>
+  </div>
+</div>
+
 <script>
+"use strict";
 "use strict";
 var CHAPTERS = [
   {
@@ -149,8 +258,6 @@ var CHAPTERS = [
 
 var LESSONS = {
 book1: `
-<p><b>🎬 视频讲解：第一本《帅尔夫》</b>（阿拉伯风动画 + 中文配音，先看视频再读下面讲解）</p>
-<video controls preload="metadata" playsinline style="width:100%;border-radius:12px;background:#000" src="lianwuben-book1.mp4"></video>
 <p><b>先认一个概念：词根。</b>阿拉伯语动词大多由三个字母做词根，元音和增减字母决定它的「门」。三母简式共六门，区别只在<b>中间字母</b>过去式和现在式的元音：</p>
 <table><tr><th>门</th><th>过去式</th><th>现在式</th><th>中间字母</th><th>意思</th></tr>
 <tr><td>第一门</td><td class="ar">نَصَرَ</td><td class="ar">يَنْصُرُ</td><td>开 → 合</td><td>帮助</td></tr>
@@ -214,55 +321,412 @@ book5: `
 <p>口诀：<b>合口多是「主」，开口多是「受」，齐齿必有「靠」</b>（靠介词或正偏组合）。</p>`
 };
 
-var answered = {}, correct = 0, total = 0;
-CHAPTERS.forEach(function(c){ total += c.questions.length; });
-var box = document.getElementById("chapters");
+var BADGES = [
+  {id:"book1", icon:"⭐", name:"帅尔夫之星", desc:"通关第1关"},
+  {id:"book2", icon:"🌙", name:"柔母之月", desc:"通关第2关"},
+  {id:"book3", icon:"🗝️", name:"变位之钥", desc:"通关第3关"},
+  {id:"book4", icon:"🧰", name:"工具词宝箱", desc:"通关第4关"},
+  {id:"book5", icon:"💡", name:"明灯徽章", desc:"通关第5关"},
+  {id:"perfect", icon:"🏅", name:"完美通关", desc:"任意一关全对"},
+  {id:"quiz", icon:"🎲", name:"抽查高手", desc:"抽查答对8题以上"},
+  {id:"grand", icon:"🏆", name:"连五本大满贯", desc:"五关全部通关"}
+];
+var LEVEL_NAMES = ["第1关","第2关","第3关","第4关","第5关"];
+var KEY = "lianwuben-progress-v1";
+function loadProg(){
+  try{ var p = JSON.parse(localStorage.getItem(KEY)); if(p && p.levels) return p; }catch(e){}
+  return {levels:{}, coins:0, quiz:{best:-1, rounds:0, badge:false}, grand:false, perfect:false, review:{}, reviewStats:{}};
+}
+var prog = loadProg();
+if(!prog.review) prog.review = {};
+if(!prog.reviewStats) prog.reviewStats = {};
+function saveProg(){ try{ localStorage.setItem(KEY, JSON.stringify(prog)); }catch(e){} }
+function $(id){ return document.getElementById(id); }
+var TOPICS = {book1:"动词门类/派生词", book2:"柔母型判断", book3:"人称变位", book4:"工具词支配", book5:"句法成分"};
+function recordAnswer(chId, qi, right, fromReview){
+  var key = chId + "-" + qi, now = Date.now();
+  if(!right){
+    prog.review[key] = {ch:chId, qi:qi, due:now + 10*60*1000, step:0};
+  } else if(prog.review[key]){
+    var it = prog.review[key]; it.step = (it.step||0) + 1;
+    var days = [1,3,7][Math.min(it.step-1,2)];
+    if(it.step >= 3) delete prog.review[key];
+    else it.due = now + days*24*3600*1000;
+  }
+  if(fromReview){
+    var st = prog.reviewStats[chId] || {c:0,t:0};
+    st.t++; if(right) st.c++;
+    prog.reviewStats[chId] = st;
+  }
+  saveProg();
+}
+function dueReviews(){
+  var now = Date.now();
+  return Object.keys(prog.review).map(function(k){ return prog.review[k]; })
+    .filter(function(it){ return it.due <= now; })
+    .sort(function(a,b){ return a.due-b.due; });
+}
+function isMastered(chId){
+  var l = prog.levels[chId];
+  if(!l || !l.passed) return false;
+  if(l.passedAt && l.lastPassAt && l.lastPassAt - l.passedAt >= 24*3600*1000) return true;
+  var st = prog.reviewStats[chId];
+  return !!(st && st.t >= 3 && st.c/st.t >= 0.8);
+}
 function arify(s){
-  return s.replace(/[\u0600-\u06FF][\u0600-\u06FF\s\u064B-\u0652]*/g, function(m){
+  return String(s).replace(/[\u0600-\u06FF][\u0600-\u06FF\s\u064B-\u0652]*/g, function(m){
     return '<span class="ar" lang="ar">' + m.trim() + "</span> ";
   });
 }
-function updateScore(){
-  document.getElementById("totalScore").textContent = correct + " / " + total;
+function starsFor(correct, total){
+  if(correct <= total/2) return 0;
+  if(correct === total) return 3;
+  if(correct/total >= 0.75) return 2;
+  return 1;
 }
-CHAPTERS.forEach(function(ch){
-  var sec = document.createElement("section"); sec.id = ch.id;
-  var html = "<h2>" + ch.title + "</h2>"
+function starHTML(n){
+  var s = "";
+  for(var i=1;i<=3;i++) s += i<=n ? "★" : '<span class="off">★</span>';
+  return '<span class="stars">' + s + "</span>";
+}
+function ripple(el, ev){
+  var r = el.getBoundingClientRect(), d = Math.max(r.width, r.height);
+  var s = document.createElement("span"); s.className = "ripple";
+  s.style.width = s.style.height = d + "px";
+  var x = (ev && ev.clientX ? ev.clientX - r.left : r.width/2), y = (ev && ev.clientY ? ev.clientY - r.top : r.height/2);
+  s.style.left = (x - d/2) + "px"; s.style.top = (y - d/2) + "px";
+  el.appendChild(s); setTimeout(function(){ s.remove(); }, 600);
+}
+function burst(el){
+  var icons = ["✦","★","☾","✦","★","🪙"];
+  for(var i=0;i<icons.length;i++){
+    var s = document.createElement("span"); s.className = "burst"; s.textContent = icons[i];
+    var ang = (i/icons.length)*Math.PI*2;
+    s.style.setProperty("--dx", Math.cos(ang)*64 + "px");
+    s.style.setProperty("--dy", (Math.sin(ang)*52 - 26) + "px");
+    s.style.left = "50%"; s.style.top = "0";
+    el.appendChild(s);
+    (function(n){ setTimeout(function(){ n.remove(); }, 850); })(s);
+  }
+}
+var rewardQueue = [];
+function showReward(icon, title, text){
+  rewardQueue.push({icon:icon, title:title, text:text});
+  if(rewardQueue.length === 1) nextReward();
+}
+function nextReward(){
+  var r = rewardQueue[0]; if(!r){ $("rewardModal").classList.remove("show"); return; }
+  $("rewardIcon").textContent = r.icon;
+  $("rewardTitle").textContent = r.title;
+  $("rewardText").innerHTML = r.text;
+  var box = $("rewardBox");
+  box.querySelectorAll(".confetti").forEach(function(n){ n.remove(); });
+  var icons = ["⭐","🪙","✦","☾","🎉"];
+  for(var i=0;i<26;i++){
+    var c = document.createElement("span"); c.className = "confetti";
+    c.textContent = icons[i % icons.length];
+    c.style.left = (Math.random()*96) + "%";
+    c.style.fontSize = (14 + Math.random()*16) + "px";
+    c.style.animationDuration = (1.4 + Math.random()*1.4) + "s";
+    c.style.animationDelay = (Math.random()*0.5) + "s";
+    box.appendChild(c);
+  }
+  $("rewardModal").classList.add("show");
+}
+$("rewardClose").addEventListener("click", function(ev){
+  ripple(this, ev); rewardQueue.shift(); nextReward();
+});
+
+/* ---------- 地图 ---------- */
+function totalStars(){
+  return CHAPTERS.reduce(function(a,c){ var l = prog.levels[c.id]; return a + (l ? l.stars : 0); }, 0);
+}
+function passedCount(){
+  return CHAPTERS.filter(function(c){ var l = prog.levels[c.id]; return l && l.passed; }).length;
+}
+function badgeGot(id){
+  if(id === "grand") return !!prog.grand;
+  if(id === "perfect") return !!prog.perfect;
+  if(id === "quiz") return !!prog.quiz.badge;
+  var l = prog.levels[id]; return !!(l && l.passed);
+}
+function renderMap(){
+  $("stStars").textContent = totalStars() + "/15";
+  $("stCoins").textContent = prog.coins;
+  $("stBadges").textContent = BADGES.filter(function(b){ return badgeGot(b.id); }).length + "/8";
+  $("stQuiz").textContent = prog.quiz.best >= 0 ? prog.quiz.best + "/10" : "—";
+  var pc = passedCount();
+  $("progLab").textContent = "已通关 " + pc + " / 5 关" + (pc === 5 ? " · 🏆 大满贯！" : "");
+  $("progBar").style.width = (pc/5*100) + "%";
+  var due = dueReviews().length, queued = Object.keys(prog.review).length;
+  $("reviewInfo").textContent = due > 0
+    ? "今日待复习 " + due + " 题（队列共 " + queued + " 题）。逐题重做，选项顺序打乱，答对按 1→3→7 天拉长间隔。"
+    : queued > 0 ? "现在没有到期题，队列里有 " + queued + " 题在等间隔到期。答错的题 10 分钟后会出现在这里。"
+    : "答错的题会自动进复习队列，按间隔提醒你重做：答错 10 分钟后，答对后 1 天 → 3 天 → 7 天。";
+  $("reviewStart").disabled = due === 0;
+  $("reviewStart").style.opacity = due === 0 ? .45 : 1;
+  var map = $("levelMap"); map.innerHTML = "";
+  CHAPTERS.forEach(function(ch, i){
+    if(i > 0){ var con = document.createElement("div"); con.className = "connector"; map.appendChild(con); }
+    var l = prog.levels[ch.id];
+    var card = document.createElement("div");
+    card.className = "level" + (l && l.passed ? " passed" : "");
+    card.setAttribute("role","button"); card.setAttribute("tabindex","0");
+    var status = !l ? '<span class="tag">未开始</span>'
+      : l.passed ? '<span class="tag done">' + (isMastered(ch.id) ? "🎓 已掌握" : "✅ 已通关") + ' · 最佳 ' + l.best + "/" + ch.questions.length + "</span>" + (l.best === ch.questions.length ? '<span class="tag perfect">🏅 完美</span>' : "")
+      : '<span class="tag">挑战中 · 最佳 ' + l.best + "/" + ch.questions.length + "</span>";
+    card.innerHTML = '<div class="no">✦ ' + LEVEL_NAMES[i] + ' ✦</div>'
+      + "<h2>" + ch.title + "</h2>"
+      + '<p class="theme">' + arify(ch.intro) + "</p>"
+      + '<div>' + starHTML(l ? l.stars : 0) + "</div>"
+      + '<p class="meta">' + status + '<span class="tag">🎬 视频讲解</span><span class="tag">' + ch.questions.length + ' 题</span></p>'
+      + '<button class="btn" type="button">' + (l && l.passed ? "再闯一次" : "进入这一关") + "</button>";
+    function go(ev){ ripple(card, ev); openLevel(i); }
+    card.addEventListener("click", go);
+    card.addEventListener("keydown", function(ev){ if(ev.key === "Enter" || ev.key === " "){ ev.preventDefault(); go(ev); } });
+    map.appendChild(card);
+  });
+  var wall = $("badgeWall"); wall.innerHTML = "";
+  BADGES.forEach(function(b){
+    var got = badgeGot(b.id);
+    var d = document.createElement("div");
+    d.className = "badge " + (got ? "got" : "locked");
+    d.innerHTML = '<div class="ic">' + b.icon + '</div><div class="nm">' + b.name + '</div><div class="ds">' + b.desc + (got ? " · 已获得" : "") + "</div>";
+    wall.appendChild(d);
+  });
+}
+function show(view){
+  ["mapView","levelView","quizView"].forEach(function(id){ $(id).classList.toggle("hidden", id !== view); });
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+/* ---------- 单关 ---------- */
+function openLevel(idx){
+  var ch = CHAPTERS[idx];
+  var view = $("levelView");
+  var answered = {}, correct = 0;
+  var html = '<div class="navbtns" style="justify-content:flex-start"><button class="btn ghost" id="backMap" type="button">← 返回关卡地图</button></div>'
+    + "<section><div class='no' style='color:var(--gold);letter-spacing:.35em'>✦ " + LEVEL_NAMES[idx] + " ✦</div>"
+    + "<h2 style='font-size:1.4rem'>" + ch.title + "</h2>"
     + '<p class="pages">原书约第 ' + ch.pdfPage + ' 页起 · <a href="lianwuben.pdf#page=' + ch.pdfPage + '" target="_blank" rel="noopener">看原书这一本</a></p>'
     + "<p>" + arify(ch.intro) + "</p><ul class='points'>";
   ch.points.forEach(function(p){ html += "<li>" + arify(p) + "</li>"; });
-  html += "</ul>";
-  html += '<div class="teach"><h3>① 先教：这一章讲什么</h3>' + (LESSONS[ch.id] || "") + "</div>";
-  html += '<div class="practice"><h3>② 后学：做练习（共 ' + ch.questions.length + ' 题）</h3></div>';
-  sec.innerHTML = html;
+  html += "</ul>"
+    + '<div class="teach"><h3>🎬 视频讲解</h3><video controls preload="metadata" playsinline src="lianwuben-' + ch.id + '.mp4"></video></div>'
+    + '<div class="teach"><h3>① 先教：这一章讲什么</h3>' + (LESSONS[ch.id] || "") + "</div>"
+    + '<div class="practice"><h3>② 后学：做练习（共 ' + ch.questions.length + ' 题，答对过半通关）</h3><div id="qs"></div></div>'
+    + '<div class="result" id="levelResult"></div>'
+    + '<div class="navbtns"><button class="btn ghost" id="retryLevel" type="button">重做本关</button>'
+    + '<button class="btn ghost" id="backMap2" type="button">返回关卡地图</button>'
+    + (idx < CHAPTERS.length - 1 ? '<button class="btn" id="nextLevel" type="button">下一关 →</button>' : '<button class="btn" id="toQuiz" type="button">🎲 去随机抽查</button>')
+    + "</div></section>";
+  view.innerHTML = html;
+  var qs = view.querySelector("#qs");
   ch.questions.forEach(function(q, qi){
     var div = document.createElement("div"); div.className = "q";
     div.innerHTML = "<p>" + (qi + 1) + ". " + arify(q.q) + "</p>";
     var opts = document.createElement("div"); opts.className = "opts";
-    var why = document.createElement("div"); why.className = "why"; why.innerHTML = arify(q.why);
+    var why = document.createElement("div"); why.className = "why";
+    why.innerHTML = '<span class="tag">' + LEVEL_NAMES[idx] + " · " + TOPICS[ch.id] + "</span> " + arify(q.why);
     q.opts.forEach(function(o, oi){
       var b = document.createElement("button"); b.type = "button"; b.className = "opt";
       b.innerHTML = arify(o);
-      b.addEventListener("click", function(){
-        var key = ch.id + "-" + qi;
-        if (answered[key]) return;
-        answered[key] = true;
+      b.addEventListener("click", function(ev){
+        if(answered[qi]) return;
+        answered[qi] = true; ripple(b, ev);
         var btns = opts.querySelectorAll(".opt");
         btns.forEach(function(x){ x.disabled = true; });
         btns[q.a].classList.add("right");
-        if (oi === q.a) { correct++; } else { b.classList.add("wrong"); }
+        recordAnswer(ch.id, qi, oi === q.a, false);
+        if(oi === q.a){ correct++; burst(div); } else { b.classList.add("wrong"); why.innerHTML += ' <span class="tag">🔁 已加入今日复习队列</span>'; }
         why.classList.add("show");
-        updateScore();
+        if(Object.keys(answered).length === ch.questions.length) finishLevel(idx, correct);
       });
       opts.appendChild(b);
     });
     div.appendChild(opts); div.appendChild(why);
-    sec.appendChild(div);
+    qs.appendChild(div);
   });
-  box.appendChild(sec);
+  function back(ev){ ripple(this, ev); renderMap(); show("mapView"); }
+  view.querySelector("#backMap").addEventListener("click", back);
+  view.querySelector("#backMap2").addEventListener("click", back);
+  view.querySelector("#retryLevel").addEventListener("click", function(ev){ ripple(this, ev); openLevel(idx); });
+  var nx = view.querySelector("#nextLevel");
+  if(nx) nx.addEventListener("click", function(ev){ ripple(this, ev); openLevel(idx + 1); });
+  var tq = view.querySelector("#toQuiz");
+  if(tq) tq.addEventListener("click", function(ev){ ripple(this, ev); startQuiz(); });
+  show("levelView");
+}
+function finishLevel(idx, correct){
+  var ch = CHAPTERS[idx], total = ch.questions.length;
+  var stars = starsFor(correct, total), passed = stars > 0;
+  var prev = prog.levels[ch.id] || {best:0, stars:0, passed:false};
+  var firstPass = passed && !prev.passed;
+  var starGain = Math.max(0, stars - prev.stars);
+  var coinGain = (firstPass ? 50 : 0) + starGain * 20 + (correct === total && prev.best < total ? 30 : 0);
+  prog.levels[ch.id] = {best: Math.max(prev.best, correct), stars: Math.max(prev.stars, stars), passed: prev.passed || passed,
+    passedAt: prev.passedAt || (passed ? Date.now() : 0), lastPassAt: passed ? Date.now() : (prev.lastPassAt || 0)};
+  prog.coins += coinGain;
+  var newPerfect = correct === total && !prog.perfect;
+  if(correct === total) prog.perfect = true;
+  var newGrand = passedCount() === 5 && !prog.grand;
+  if(passedCount() === 5) prog.grand = true;
+  saveProg();
+  var badge = BADGES[idx];
+  var res = $("levelResult");
+  res.innerHTML = (passed
+      ? "<h3 style='color:var(--gold)'>🎉 通关成功！</h3><div>" + starHTML(stars) + "</div>"
+        + "<p>本关得分 " + correct + " / " + total + (coinGain ? " · 获得 🪙 +" + coinGain : "") + "</p>"
+      : "<h3>还差一点 💪</h3><p>本关得分 " + correct + " / " + total + "，答对过半（至少 " + (Math.floor(total/2)+1) + " 题）才能通关。再看一遍视频讲解，重做一次吧。</p>");
+  res.classList.add("show");
+  res.scrollIntoView({behavior:"smooth", block:"center"});
+  if(firstPass) showReward(badge.icon, "获得徽章「" + badge.name + "」", LEVEL_NAMES[idx] + "通关！" + starHTML(stars) + "<br>奖励 🪙 +" + coinGain + " 金币，已放入你的收藏。");
+  else if(passed && coinGain > 0) showReward("⭐", "成绩提升！", "本关 " + correct + " / " + total + "，" + starHTML(stars) + "<br>奖励 🪙 +" + coinGain + " 金币。");
+  if(newPerfect) showReward("🏅", "获得徽章「完美通关」", "一题不错，太厉害了！额外奖励已计入金币。");
+  if(newGrand){ prog.coins += 200; saveProg(); showReward("🏆", "连五本大满贯！", "五关全部通关，获得奖杯称号「连五本大满贯」<br>奖励 🪙 +200 金币。"); }
+}
+
+/* ---------- 随机抽查 ---------- */
+function shuffle(a){
+  a = a.slice();
+  for(var i=a.length-1;i>0;i--){ var j = Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+function startQuiz(){
+  var pool = [];
+  CHAPTERS.forEach(function(ch, ci){
+    ch.questions.forEach(function(q, qi){ pool.push({from: LEVEL_NAMES[ci] + " " + ch.title.split("·")[0], chId:ch.id, qi:qi, q:q}); });
+  });
+  var round = shuffle(pool).slice(0, 10);
+  var idx = 0, correct = 0, streak = 0, bestStreak = 0, start = Date.now();
+  var view = $("quizView");
+  function renderQ(){
+    var item = round[idx], q = item.q;
+    var order = shuffle(q.opts.map(function(o,i){ return {text:o, right:i===q.a}; }));
+    view.innerHTML = '<div class="navbtns" style="justify-content:flex-start"><button class="btn ghost" id="quizBack" type="button">← 返回关卡地图</button></div>'
+      + "<section><div class='quizhead'><h2 style='margin:0'>🎲 随机抽查</h2>"
+      + '<span class="streak" id="streak">🔥 连对 0</span></div>'
+      + '<div class="barwrap"><div class="lab"><span>第 ' + (idx+1) + ' / 10 题</span><span>已答对 ' + correct + '</span></div>'
+      + '<div class="bar"><i style="width:' + (idx/10*100) + '%"></i></div></div>'
+      + '<p class="pages">出自：' + item.from + "</p>"
+      + '<div class="q" style="border-top:none"><p style="font-size:1.1rem">' + arify(q.q) + '</p><div class="opts" id="qopts"></div>'
+      + '<div class="why" id="qwhy"><span class="tag">' + item.from + " · " + TOPICS[item.chId] + "</span> " + arify(q.why) + "</div></div>"
+      + '<div class="navbtns"><button class="btn hidden" id="qnext" type="button">' + (idx === 9 ? "看成绩单" : "下一题 →") + "</button></div></section>";
+    view.querySelector("#quizBack").addEventListener("click", function(ev){ ripple(this, ev); renderMap(); show("mapView"); });
+    var opts = view.querySelector("#qopts"), done = false;
+    order.forEach(function(o){
+      var b = document.createElement("button"); b.type = "button"; b.className = "opt";
+      b.innerHTML = arify(o.text);
+      b.addEventListener("click", function(ev){
+        if(done) return; done = true; ripple(b, ev);
+        opts.querySelectorAll(".opt").forEach(function(x){ x.disabled = true; });
+        recordAnswer(item.chId, item.qi, !!o.right, false);
+        if(o.right){
+          b.classList.add("right"); correct++; streak++; bestStreak = Math.max(bestStreak, streak);
+          burst(b.parentElement.parentElement);
+        } else {
+          b.classList.add("wrong"); streak = 0;
+          opts.querySelectorAll(".opt").forEach(function(x, xi){ if(order[xi].right) x.classList.add("right"); });
+        }
+        var st = view.querySelector("#streak");
+        st.textContent = "🔥 连对 " + streak;
+        if(streak >= 3){ st.classList.remove("hot"); void st.offsetWidth; st.classList.add("hot"); }
+        view.querySelector("#qwhy").classList.add("show");
+        view.querySelector("#qnext").classList.remove("hidden");
+      });
+      opts.appendChild(b);
+    });
+    view.querySelector("#qnext").addEventListener("click", function(ev){
+      ripple(this, ev);
+      idx++;
+      if(idx < 10) renderQ(); else finishQuiz();
+    });
+  }
+  function finishQuiz(){
+    var secs = Math.round((Date.now() - start)/1000);
+    var grade = correct === 10 ? "S" : correct >= 8 ? "A" : correct >= 6 ? "B" : correct >= 4 ? "C" : "D";
+    var coinGain = correct * 10 + (correct === 10 ? 50 : 0);
+    var newBadge = correct >= 8 && !prog.quiz.badge;
+    if(newBadge) coinGain += 100;
+    prog.coins += coinGain;
+    prog.quiz.rounds++;
+    prog.quiz.best = Math.max(prog.quiz.best, correct);
+    if(correct >= 8) prog.quiz.badge = true;
+    saveProg();
+    view.innerHTML = '<section style="text-align:center"><h2>🎲 抽查成绩单</h2>'
+      + '<div class="grade">' + grade + "</div>"
+      + "<p>答对 <b>" + correct + " / 10</b> · 最高连对 🔥 " + bestStreak + " · 用时 " + secs + " 秒</p>"
+      + "<p>获得 🪙 +" + coinGain + " 金币 · 历史最佳 " + prog.quiz.best + "/10 · 已抽查 " + prog.quiz.rounds + " 轮</p>"
+      + (correct >= 8 ? "<p>🎖️ 达到 8 题以上，徽章「抽查高手」" + (newBadge ? "已获得！" : "已在收藏中。") + "</p>" : "<p>答对 8 题以上可得「抽查高手」徽章，再来一轮试试。</p>")
+      + '<div class="navbtns"><button class="btn" id="again" type="button">再来一轮</button>'
+      + '<button class="btn ghost" id="toMap" type="button">返回关卡地图</button></div></section>';
+    view.querySelector("#again").addEventListener("click", function(ev){ ripple(this, ev); startQuiz(); });
+    view.querySelector("#toMap").addEventListener("click", function(ev){ ripple(this, ev); renderMap(); show("mapView"); });
+    show("quizView");
+    if(newBadge) showReward("🎲", "获得徽章「抽查高手」", "随机抽查答对 " + correct + " / 10<br>奖励 🪙 +" + coinGain + " 金币。");
+    else if(correct === 10) showReward("⭐", "抽查满分！", "10 题全对，奖励 🪙 +" + coinGain + " 金币。");
+  }
+  renderQ();
+  show("quizView");
+}
+function startReview(){
+  var items = dueReviews();
+  if(!items.length){ renderMap(); show("mapView"); return; }
+  var idx = 0, correct = 0, view = $("quizView");
+  function renderQ(){
+    var it = items[idx];
+    var ci = CHAPTERS.findIndex(function(c){ return c.id === it.ch; });
+    var ch = CHAPTERS[ci], q = ch.questions[it.qi];
+    var order = shuffle(q.opts.map(function(o,i){ return {text:o, right:i===q.a}; }));
+    view.innerHTML = '<div class="navbtns" style="justify-content:flex-start"><button class="btn ghost" id="revBack" type="button">← 返回关卡地图</button></div>'
+      + "<section><div class='quizhead'><h2 style='margin:0'>🔁 今日复习</h2><span class='streak'>已答对 " + correct + "</span></div>"
+      + '<div class="barwrap"><div class="lab"><span>第 ' + (idx+1) + " / " + items.length + ' 题</span><span>间隔复习</span></div>'
+      + '<div class="bar"><i style="width:' + (idx/items.length*100) + '%"></i></div></div>'
+      + '<p class="pages">出自：' + LEVEL_NAMES[ci] + " " + ch.title.split("·")[0] + " · " + TOPICS[ch.id] + "</p>"
+      + '<div class="q" style="border-top:none"><p style="font-size:1.1rem">' + arify(q.q) + '</p><div class="opts" id="ropts"></div>'
+      + '<div class="why" id="rwhy"><span class="tag">' + TOPICS[ch.id] + "</span> " + arify(q.why) + "</div></div>"
+      + '<div class="navbtns"><button class="btn hidden" id="rnext" type="button">' + (idx === items.length-1 ? "完成复习" : "下一题 →") + "</button></div></section>";
+    view.querySelector("#revBack").addEventListener("click", function(ev){ ripple(this, ev); renderMap(); show("mapView"); });
+    var opts = view.querySelector("#ropts"), done = false;
+    order.forEach(function(o){
+      var b = document.createElement("button"); b.type = "button"; b.className = "opt";
+      b.innerHTML = arify(o.text);
+      b.addEventListener("click", function(ev){
+        if(done) return; done = true; ripple(b, ev);
+        opts.querySelectorAll(".opt").forEach(function(x){ x.disabled = true; });
+        recordAnswer(ch.id, it.qi, !!o.right, true);
+        if(o.right){ b.classList.add("right"); correct++; burst(b.parentElement.parentElement); }
+        else { b.classList.add("wrong"); opts.querySelectorAll(".opt").forEach(function(x, xi){ if(order[xi].right) x.classList.add("right"); }); }
+        view.querySelector("#rwhy").classList.add("show");
+        view.querySelector("#rnext").classList.remove("hidden");
+      });
+      opts.appendChild(b);
+    });
+    view.querySelector("#rnext").addEventListener("click", function(ev){
+      ripple(this, ev); idx++;
+      if(idx < items.length) renderQ();
+      else {
+        prog.coins += correct * 5; saveProg();
+        view.innerHTML = '<section style="text-align:center"><h2>🔁 复习完成</h2>'
+          + "<p>本轮答对 <b>" + correct + " / " + items.length + "</b> · 获得 🪙 +" + (correct*5) + " 金币</p>"
+          + "<p>答对的题已按 1→3→7 天拉长间隔；答错的 10 分钟后还会再出现。</p>"
+          + '<div class="navbtns"><button class="btn" id="revMap" type="button">返回关卡地图</button></div></section>';
+        view.querySelector("#revMap").addEventListener("click", function(ev2){ ripple(this, ev2); renderMap(); show("mapView"); });
+        show("quizView");
+      }
+    });
+  }
+  renderQ(); show("quizView");
+}
+$("reviewStart").addEventListener("click", function(ev){ ripple(this, ev); startReview(); });
+$("quizStart").addEventListener("click", function(ev){ ripple(this, ev); startQuiz(); });
+$("resetAll").addEventListener("click", function(ev){
+  ripple(this, ev);
+  if(!confirm("确定要重置全部闯关进度、星星、金币和徽章吗？")) return;
+  prog = {levels:{}, coins:0, quiz:{best:-1, rounds:0, badge:false}, grand:false, perfect:false, review:{}, reviewStats:{}};
+  saveProg(); renderMap();
 });
-document.getElementById("reset").addEventListener("click", function(){ location.reload(); });
-updateScore();
+renderMap();
 </script>
 </body>
 </html>
