@@ -31,6 +31,15 @@
   .why{display:none;color:var(--muted);font-size:.92rem;margin-top:8px}
   .why.show{display:block}
   .score{font-weight:700;color:var(--gold)}
+  .teach{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:14px 0;background:#101a2e}
+  .teach h3,.practice h3{margin:.2em 0 .6em;color:var(--gold);font-size:1.05rem}
+  .teach table{width:100%;border-collapse:collapse;margin:10px 0;font-size:.95rem}
+  .teach th,.teach td{border:1px solid var(--line);padding:7px 9px;text-align:center}
+  .teach th{background:#0f1729;color:var(--gold)}
+  .teach .ar{font-size:1.2rem}
+  .ex{background:#0f1729;border-radius:10px;padding:10px 14px;margin:10px 0}
+  .ex .ar{font-size:1.3rem}
+  .practice{margin-top:18px}
   .btn{display:inline-block;padding:9px 18px;border-radius:999px;background:var(--gold);color:#14100a;font-weight:700;text-decoration:none;border:none;cursor:pointer}
 </style>
 </head>
@@ -38,7 +47,7 @@
 <div class="wrap">
   <p><a href="index.html">← 返回阿拉伯语学习首页</a> · <a href="lianwuben.html">连五本原版 PDF</a></p>
   <h1>连五本 · 章节练习</h1>
-  <p class="sub">《连五本》由五本汇集而成：前三本讲词法（帅尔夫），后两本讲句法（奈哈卧）。下面按五本拆成五章，每章先看要点，再做练习；点「看原书」可跳到 PDF 对应页。</p>
+  <p class="sub">《连五本》由五本汇集而成：前三本讲词法（帅尔夫），后两本讲句法（奈哈卧）。下面按五本拆成五章，每章先教后学：先看讲解和例句，再做练习；点「看原书」可跳到 PDF 对应页。</p>
   <div class="nav">
     <a href="#book1">第一本 帅尔夫</a><a href="#book2">第二本 穆阿兹</a><a href="#book3">第三本 赞加尼</a><a href="#book4">第四本 阿瓦米来</a><a href="#book5">第五本 米苏巴哈</a>
   </div>
@@ -138,6 +147,71 @@ var CHAPTERS = [
   }
 ];
 
+var LESSONS = {
+book1: `
+<p><b>先认一个概念：词根。</b>阿拉伯语动词大多由三个字母做词根，元音和增减字母决定它的「门」。三母简式共六门，区别只在<b>中间字母</b>过去式和现在式的元音：</p>
+<table><tr><th>门</th><th>过去式</th><th>现在式</th><th>中间字母</th><th>意思</th></tr>
+<tr><td>第一门</td><td class="ar">نَصَرَ</td><td class="ar">يَنْصُرُ</td><td>开 → 合</td><td>帮助</td></tr>
+<tr><td>第二门</td><td class="ar">ضَرَبَ</td><td class="ar">يَضْرِبُ</td><td>开 → 齐</td><td>打</td></tr>
+<tr><td>第三门</td><td class="ar">فَتَحَ</td><td class="ar">يَفْتَحُ</td><td>开 → 开</td><td>打开</td></tr>
+<tr><td>第四门</td><td class="ar">عَلِمَ</td><td class="ar">يَعْلَمُ</td><td>齐 → 开</td><td>知道</td></tr>
+<tr><td>第五门</td><td class="ar">حَسُنَ</td><td class="ar">يَحْسُنُ</td><td>合 → 合</td><td>美好</td></tr>
+<tr><td>第六门</td><td class="ar">حَسِبَ</td><td class="ar">يَحْسِبُ</td><td>齐 → 齐</td><td>以为</td></tr></table>
+<p>在词根上<b>加字母</b>就成增式门，意思也跟着变。最常见的：</p>
+<table><tr><th>门式</th><th>例</th><th>现在式</th><th>词根（مصدر）</th><th>意思</th></tr>
+<tr><td class="ar">أَفْعَلَ</td><td class="ar">أَكْرَمَ</td><td class="ar">يُكْرِمُ</td><td class="ar">إِكْرَام</td><td>款待</td></tr>
+<tr><td class="ar">فَعَّلَ</td><td class="ar">عَلَّمَ</td><td class="ar">يُعَلِّمُ</td><td class="ar">تَعْلِيم</td><td>教</td></tr>
+<tr><td class="ar">اِسْتَفْعَلَ</td><td class="ar">اِسْتَغْفَرَ</td><td class="ar">يَسْتَغْفِرُ</td><td class="ar">اِسْتِغْفَار</td><td>求饶恕</td></tr></table>
+<p>一个词根能派生一家人，以 نصر 为例：</p>
+<div class="ex"><span class="ar">نَصَرَ</span> 他帮助了 · <span class="ar">يَنْصُرُ</span> 他正在帮助 · <span class="ar">نَاصِر</span> 帮助者（主动名词）· <span class="ar">مَنْصُور</span> 被帮助者（被动名词）· <span class="ar">نَصْر</span> 帮助（词根）· <span class="ar">اُنْصُرْ</span> 你帮助吧（命令式）</div>
+<p>记住口诀：<b>先看中间字母的元音，就知道它是哪一门。</b>下面练习就考这六门和派生词。</p>`,
+book2: `
+<p><b>柔母</b>是 ا、و、ي 三个字母。词根里带柔母的动词，变位时会「变脸」，这正是第二本要讲清的：变化有原因，认准位置就不怕。</p>
+<table><tr><th>类型</th><th>柔母位置</th><th>例</th><th>现在式</th><th>发生了什么</th></tr>
+<tr><td>首柔型</td><td>第一个字母</td><td class="ar">وَجَدَ</td><td class="ar">يَجِدُ</td><td>现在式省去 و</td></tr>
+<tr><td>中柔型</td><td>中间字母</td><td class="ar">قَالَ</td><td class="ar">يَقُولُ</td><td>原是 قَوَلَ，و 变成了 ا</td></tr>
+<tr><td>中柔型</td><td>中间字母</td><td class="ar">بَاعَ</td><td class="ar">يَبِيعُ</td><td>原是 بَيَعَ，ي 变成了 ا</td></tr>
+<tr><td>尾柔型</td><td>末字母</td><td class="ar">دَعَا</td><td class="ar">يَدْعُو</td><td>末尾 و 以 ا 的样子出现</td></tr>
+<tr><td>尾柔型</td><td>末字母</td><td class="ar">رَمَى</td><td class="ar">يَرْمِي</td><td>末尾 ي 以 ى 的样子出现</td></tr>
+<tr><td>重母型</td><td>二、三字母相同</td><td class="ar">مَدَّ</td><td class="ar">يَمُدُّ</td><td>两个 د 叠读</td></tr></table>
+<div class="ex">判断方法：先还原词根。<span class="ar">قَالَ</span> 的现在式是 <span class="ar">يَقُولُ</span>，露出 و，就知道词根是 قول，是中柔型；<span class="ar">بَاعَ يَبِيعُ</span> 露出 ي，词根是 بيع。</div>
+<p>口诀：<b>柔母在哪一头，就叫哪一型；现在式会把藏起来的柔母露出来。</b></p>`,
+book3: `
+<p>动词要跟着<b>人称</b>变。过去式在词尾加后缀，现在式加前缀（有时再加后缀）。以 نصر 为例先认最常用的：</p>
+<table><tr><th>人称</th><th>过去式</th><th>现在式</th><th>意思</th></tr>
+<tr><td>我</td><td class="ar">نَصَرْتُ</td><td class="ar">أَنْصُرُ</td><td>我帮助了 / 我正在帮助</td></tr>
+<tr><td>我们</td><td class="ar">نَصَرْنَا</td><td class="ar">نَنْصُرُ</td><td>我们帮助了 / 正在帮助</td></tr>
+<tr><td>你（阳）</td><td class="ar">نَصَرْتَ</td><td class="ar">تَنْصُرُ</td><td>你帮助了 / 正在帮助</td></tr>
+<tr><td>你（阴）</td><td class="ar">نَصَرْتِ</td><td class="ar">تَنْصُرِينَ</td><td>你帮助了 / 正在帮助</td></tr>
+<tr><td>他</td><td class="ar">نَصَرَ</td><td class="ar">يَنْصُرُ</td><td>他帮助了 / 正在帮助</td></tr>
+<tr><td>他们</td><td class="ar">نَصَرُوا</td><td class="ar">يَنْصُرُونَ</td><td>他们帮助了 / 正在帮助</td></tr></table>
+<p><b>五种现在式</b>（带 ان / ون / ين 的）有个规矩：标开口或标静符时，<b>删去 ن</b>。</p>
+<div class="ex"><span class="ar">يَنْصُرُونَ</span> 他们正在帮助 → <span class="ar">لَمْ يَنْصُرُوا</span> 他们没有帮助（لم 使它标静符，删 ن）<br><span class="ar">يَنْصُرُ</span> → <span class="ar">لَنْ يَنْصُرَ</span> 他绝不会帮助（لن 使它标开口）<br>命令式：<span class="ar">اُنْصُرْ</span> 你帮助吧 · <span class="ar">اُنْصُرُوا</span> 你们帮助吧</div>
+<p>口诀：<b>过去看后缀，现在看前缀；见 لم、لن，先想词尾怎么变。</b></p>`,
+book4: `
+<p><b>工具词（عوامل）</b>就是能支配后面词尾变化的小词，共一百个。先掌握四组最常用的，句子大半就通了：</p>
+<table><tr><th>组</th><th>工具词</th><th>作用</th><th>例</th></tr>
+<tr><td>介词</td><td class="ar">مِنْ إِلَى عَنْ عَلَى فِي بِ لِ كَ</td><td>后面的名词标齐齿</td><td class="ar">فِي الْمَسْجِدِ</td></tr>
+<tr><td class="ar">إِنَّ</td><td class="ar">إِنَّ أَنَّ كَأَنَّ لَكِنَّ لَيْتَ لَعَلَّ</td><td>主语标开口，述语标合口</td><td class="ar">إِنَّ الْعِلْمَ نَافِعٌ</td></tr>
+<tr><td class="ar">كَانَ</td><td class="ar">كَانَ أَصْبَحَ ظَلَّ بَاتَ لَيْسَ</td><td>主语标合口，述语标开口</td><td class="ar">كَانَ الْجَوُّ جَمِيلًا</td></tr>
+<tr><td>管现在式</td><td class="ar">لَنْ أَنْ كَيْ</td><td>使现在式标开口</td><td class="ar">أُرِيدُ أَنْ أَتَعَلَّمَ</td></tr>
+<tr><td>管现在式</td><td class="ar">لَمْ لَمَّا لَا（禁戒）</td><td>使现在式标静符</td><td class="ar">لَمْ يَذْهَبْ</td></tr></table>
+<div class="ex"><span class="ar">ذَهَبْتُ إِلَى الْمَدْرَسَةِ</span> 我去学校了（إلى 是介词，المدرسة 标齐齿）<br><span class="ar">إِنَّ الْعِلْمَ نَافِعٌ</span> 知识确是有益的（العلم 因 إنّ 标开口）<br><span class="ar">كَانَ الْجَوُّ جَمِيلًا</span> 天气曾是晴好的（جميلًا 因 كان 标开口）</div>
+<p>口诀：<b>先认工具词，再看词尾——词尾的变化都是它「管」出来的。</b></p>`,
+book5: `
+<p>句法就是给句子里的每个词<b>定身份</b>，身份定了，词尾（合口/开口/齐齿）就定了。先认六个最基本的成分：</p>
+<table><tr><th>成分</th><th>阿语名</th><th>格位</th><th>例</th></tr>
+<tr><td>起语</td><td class="ar">مُبْتَدَأ</td><td>合口</td><td class="ar">الْعِلْمُ نُورٌ</td></tr>
+<tr><td>述语</td><td class="ar">خَبَر</td><td>合口</td><td class="ar">الْعِلْمُ نُورٌ</td></tr>
+<tr><td>主语</td><td class="ar">فَاعِل</td><td>合口</td><td class="ar">كَتَبَ الطَّالِبُ</td></tr>
+<tr><td>宾语</td><td class="ar">مَفْعُول بِهِ</td><td>开口</td><td class="ar">كَتَبَ الدَّرْسَ</td></tr>
+<tr><td>偏次</td><td class="ar">مُضَاف إِلَيْهِ</td><td>齐齿</td><td class="ar">كِتَابُ الطَّالِبِ</td></tr>
+<tr><td>定语</td><td class="ar">نَعْت</td><td>随被修饰词</td><td class="ar">الطَّالِبُ الْمُجْتَهِدُ</td></tr>
+<tr><td>状语</td><td class="ar">حَال</td><td>开口</td><td class="ar">جَاءَ ضَاحِكًا</td></tr></table>
+<div class="ex">整句拆解：<span class="ar">كَتَبَ الطَّالِبُ الْمُجْتَهِدُ الدَّرْسَ فِي الْمَسْجِدِ</span><br>كتب 动词 · الطالب 主语（合口）· المجتهد 定语（随主语合口）· الدرس 宾语（开口）· في المسجد 介词短语（المسجد 齐齿）<br>意思：勤奋的学生在清真寺里写了功课。</div>
+<p>口诀：<b>合口多是「主」，开口多是「受」，齐齿必有「靠」</b>（靠介词或正偏组合）。</p>`
+};
+
 var answered = {}, correct = 0, total = 0;
 CHAPTERS.forEach(function(c){ total += c.questions.length; });
 var box = document.getElementById("chapters");
@@ -156,6 +230,8 @@ CHAPTERS.forEach(function(ch){
     + "<p>" + arify(ch.intro) + "</p><ul class='points'>";
   ch.points.forEach(function(p){ html += "<li>" + arify(p) + "</li>"; });
   html += "</ul>";
+  html += '<div class="teach"><h3>① 先教：这一章讲什么</h3>' + (LESSONS[ch.id] || "") + "</div>";
+  html += '<div class="practice"><h3>② 后学：做练习（共 ' + ch.questions.length + ' 题）</h3></div>';
   sec.innerHTML = html;
   ch.questions.forEach(function(q, qi){
     var div = document.createElement("div"); div.className = "q";
