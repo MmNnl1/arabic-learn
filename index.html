@@ -1,91 +1,1251 @@
-<!DOCTYPE html>
-<html lang="zh-CN"><head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
-<meta name="apple-mobile-web-app-capable" content="yes"/>
-<meta name="apple-mobile-web-app-title" content="阿语学习"/>
-<meta name="theme-color" content="#0f0f13"/>
-<title>阿拉伯语学习</title>
-<style>
-:root{--bg:#0f0f13;--card:#1a1a22;--accent:#3b82f6;--text:#f1f5f9;--muted:#64748b;--correct:#22c55e;--wrong:#ef4444;--pending:#475569;--border:#2a2a35}
-*{margin:0;padding:0;box-sizing:border-box}body{font-family:-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100dvh;display:flex;flex-direction:column}
-.topbar{padding:12px 16px;border-bottom:1px solid var(--border)}.logo{font-weight:700}
-.tabs{display:flex;gap:6px;padding:10px 12px;overflow-x:auto;border-bottom:1px solid var(--border)}
-.tab{padding:7px 12px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--muted);font-size:.78rem;font-weight:600}
-.tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
-main{flex:1;padding:12px 14px 20px;overflow-y:auto}.hidden{display:none!important}
-.stats{display:flex;gap:12px;justify-content:center;font-size:.78rem;color:var(--muted);margin-bottom:12px}.stats b{color:var(--text)}
-.stage{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 12px;text-align:center}
-.meaning{font-size:.95rem;margin-bottom:4px}.translit{font-size:.8rem;color:var(--accent);margin-bottom:10px;min-height:1.2em}
-.word-display{direction:rtl;font-family:serif;font-size:2.6rem;margin-bottom:14px;min-height:1.4em;display:flex;flex-wrap:wrap;justify-content:center;gap:1px}
-.ch{display:inline-block;min-width:.55em}.ch.pending{color:var(--pending)}.ch.correct{color:var(--correct)}.ch.wrong{color:var(--wrong)}.ch.current{border-bottom:3px solid var(--accent)}
-.hint{font-size:.72rem;color:var(--muted);margin-bottom:12px}
-.actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
-.btn-primary{padding:10px 14px;border-radius:11px;border:none;background:var(--accent);color:#fff;font-size:.84rem;font-weight:600}
-.btn-secondary,.btn-ghost{padding:10px 14px;border-radius:11px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:.84rem;font-weight:600}
-.toggles{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;font-size:.75rem;color:var(--muted);margin-bottom:8px}
-.osk{margin-top:10px;padding:8px 4px;background:rgba(26,26,34,.95);border-radius:14px}
-.osk-row{display:flex;justify-content:center;gap:4px;margin-bottom:5px}
-.osk-key{flex:1;max-width:48px;min-height:44px;border-radius:8px;background:#2a2a35;border:1px solid #3a3a48;color:var(--text);font-family:serif;font-size:1.2rem;display:flex;align-items:center;justify-content:center}
-.osk-key:active{background:var(--accent)}.osk-key.wide{max-width:72px;flex:1.4;font-size:.72rem;font-family:sans-serif}
-.osk-key.space{max-width:none;flex:3;font-size:.72rem;font-family:sans-serif}.osk-key.special{background:#1e1e28;color:var(--muted);font-family:sans-serif;font-size:.72rem}
-.osk-toggle{display:flex;justify-content:center;gap:10px;margin-top:8px}
-.osk-toggle button{padding:7px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--muted);font-size:.75rem}
-.osk-toggle button.on{border-color:var(--accent);color:#93c5fd}
-.letter-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px}
-.letter-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 8px;text-align:center}
-.letter-card .ar{font-family:serif;font-size:1.8rem}.letter-card .nm{font-size:.7rem;color:var(--muted);margin-top:4px}
-.panel-overlay,.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:100}
-.panel-overlay.show,.modal-overlay.show{display:flex}
-.panel{background:var(--card);border-radius:16px 16px 0 0;padding:16px;width:100%;max-width:520px;max-height:70vh;overflow:auto}
-.dict-item{padding:12px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px}
-.modal{background:var(--card);border-radius:16px;padding:18px;width:92%;max-width:360px;margin-bottom:10vh}
-.modal .big{font-family:serif;font-size:3rem;text-align:center;direction:rtl}
-.modal .close-btn{width:100%;padding:12px;border-radius:12px;background:var(--accent);color:#fff;border:none;font-size:.92rem;font-weight:600;margin-top:10px}
-#hidden-input{position:absolute;opacity:0;height:0;width:0}
-</style></head><body>
-<div class="topbar"><div class="logo">阿拉伯语学习</div></div>
-<div class="tabs">
-<button class="tab active" data-tab="type">打字练习</button>
-<button class="tab" data-tab="list">字母表</button>
-<button class="tab" data-tab="errors">错题本</button>
-</div>
-<main>
-<section id="type-view">
-<div class="stats"><span>正确 <b id="stat-correct">0</b></span><span>错误 <b id="stat-wrong">0</b></span><span>WPM <b id="stat-wpm">0</b></span><span>进度 <b id="stat-progress">0/0</b></span></div>
-<div class="stage"><div class="meaning" id="meaning">点击开始</div><div class="translit" id="translit"></div>
-<div class="word-display" id="word-display"><span class="ch pending">بسم الله</span></div>
-<div class="hint">屏幕键盘或系统阿语键盘 · 打错整词重来</div>
-<div class="actions">
-<button class="btn-secondary" id="btn-speak">发音</button>
-<button class="btn-primary" id="btn-start">开始/跳过</button>
-<button class="btn-ghost" id="btn-dict">词库</button>
-<button class="btn-ghost" id="btn-restart">重来</button>
-</div>
-<div class="toggles">
-<label><input type="checkbox" id="opt-sound" checked> 自动发音</label>
-<label><input type="checkbox" id="opt-dictation"> 默写</label>
-<label><input type="checkbox" id="opt-shuffle" checked> 随机</label>
-<label><input type="checkbox" id="opt-osk" checked> 屏幕键盘</label>
-</div>
-<div class="osk" id="osk">
-<div class="osk-row" data-row="0"></div><div class="osk-row" data-row="1"></div>
-<div class="osk-row" data-row="2"></div><div class="osk-row" data-row="3"></div>
-<div class="osk-toggle"><button type="button" id="osk-mode-letters" class="on">字母</button>
-<button type="button" id="osk-mode-numbers">数字</button></div>
-</div></div></section>
-<section id="list-view" class="hidden"><div class="letter-grid" id="letter-grid"></div></section>
-<section id="errors-view" class="hidden">
-<div style="display:flex;justify-content:space-between;margin-bottom:12px">
-<div style="font-weight:600">错题本 <span id="error-count"></span></div>
-<div><button class="btn-secondary" id="btn-practice-errors" style="padding:7px 12px;font-size:.78rem">练习错题</button>
-<button class="btn-ghost" id="btn-clear-errors" style="padding:7px 12px;font-size:.78rem">清空</button></div>
-</div><div id="error-list"></div></section>
-</main>
-<input type="text" id="hidden-input" autocomplete="off" lang="ar" dir="rtl"/>
-<div class="panel-overlay" id="dict-panel"><div class="panel"><h3>选择词库</h3><div id="dict-list"></div></div></div>
-<div class="modal-overlay" id="modal"><div class="modal"><div class="big" id="modal-letter"></div>
-<div style="text-align:center;margin:8px 0" id="modal-name"></div>
-<button class="close-btn" id="modal-close">关闭</button></div></div>
-<script src="app.js"></script>
-</body></html>
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>阿拉伯语学习（可分享版）</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+      :root {
+        --bg: #f4f6f3;
+        --surface: #ffffff;
+        --surface-2: #eef3ee;
+        --ink: #1c2a24;
+        --ink-soft: #5a6b62;
+        --line: #d9e2da;
+        --teal: #0e6b5c;
+        --teal-deep: #0a4f43;
+        --teal-soft: #e0efe9;
+        --gold: #c08a1e;
+        --gold-soft: #faf0da;
+        --red: #b3402e;
+        --red-soft: #fbeae6;
+        --green-soft: #e2f2e4;
+        --shadow: 0 1px 3px rgba(20, 45, 35, .08), 0 8px 24px rgba(20, 45, 35, .06);
+        --radius: 18px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #101613;
+          --surface: #1a221e;
+          --surface-2: #222c27;
+          --ink: #e8efe9;
+          --ink-soft: #9db3a6;
+          --line: #33413a;
+          --teal: #3cb49c;
+          --teal-deep: #7fd3bf;
+          --teal-soft: #1d332c;
+          --gold: #e0aa3e;
+          --gold-soft: #38300f;
+          --red: #e07a63;
+          --red-soft: #3d2019;
+          --green-soft: #1e3524;
+          --shadow: 0 1px 3px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.3);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Noto Sans SC", -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+      }
+      .ar {
+        font-family: "Noto Naskh Arabic", serif;
+        direction: rtl;
+        unicode-bidi: isolate;
+      }
+      .wrap { max-width: 880px; margin: 0 auto; padding: 0 18px 56px; }
+
+      /* ---------- hero ---------- */
+      .hero { padding: 34px 0 8px; }
+      .hero h1 { font-size: clamp(1.7rem, 5.4vw, 2.5rem); font-weight: 900; margin: 0 0 6px; letter-spacing: .01em; }
+      .hero h1 .ar { font-weight: 700; color: var(--teal); font-size: .92em; }
+      .hero p.lede { margin: 0; color: var(--ink-soft); font-size: 1rem; max-width: 34em; }
+      .hero-stats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+      .stat-chip {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 999px;
+        padding: 6px 14px; font-size: .86rem; color: var(--ink-soft);
+      }
+      .stat-chip b { color: var(--ink); font-size: 1rem; margin-right: 2px; }
+
+      /* ---------- nav ---------- */
+      nav.tabs {
+        position: sticky; top: 0; z-index: 20;
+        display: flex; flex-wrap: wrap; gap: 6px;
+        padding: 12px 0 10px; background: var(--bg);
+      }
+      nav.tabs a {
+        flex: 0 0 auto; text-decoration: none; color: var(--ink-soft);
+        border: 1px solid var(--line); background: var(--surface);
+        padding: 7px 16px; border-radius: 999px; font-size: .92rem; font-weight: 500;
+        display: inline-flex; align-items: center; min-height: 36px;
+      }
+      nav.tabs a:hover { color: var(--teal-deep); border-color: var(--teal); }
+
+      section { margin-top: 34px; scroll-margin-top: 70px; }
+      .sec-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 14px; }
+      .sec-head h2 { font-size: 1.3rem; font-weight: 900; margin: 0; white-space: nowrap; }
+      .sec-head .hint { color: var(--ink-soft); font-size: .88rem; }
+
+      /* ---------- today ---------- */
+      .today {
+        background: linear-gradient(135deg, var(--teal) 0%, var(--teal-deep) 130%);
+        border-radius: var(--radius); padding: 26px 24px; color: #fff;
+        box-shadow: var(--shadow); position: relative; overflow: hidden;
+      }
+      @media (prefers-color-scheme: dark) {
+        .today { background: linear-gradient(135deg, #14584a 0%, #0d3d33 130%); }
+      }
+      .today .label { font-size: .85rem; opacity: .85; letter-spacing: .06em; }
+      .today .ar-big { font-size: clamp(2rem, 7vw, 2.9rem); font-weight: 700; line-height: 1.5; margin: 6px 0 2px; text-align: right; }
+      .today .translit { direction: ltr; text-align: right; font-style: italic; opacity: .9; font-size: 1rem; }
+      .today .zh { font-size: 1.15rem; font-weight: 700; margin-top: 8px; }
+      .today .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+
+      /* ---------- buttons ---------- */
+      .btn {
+        appearance: none; border: 1px solid var(--line); background: var(--surface);
+        color: var(--ink); border-radius: 999px; padding: 8px 16px;
+        font: inherit; font-size: .9rem; font-weight: 500; cursor: pointer;
+        display: inline-flex; align-items: center; gap: 7px; min-height: 38px;
+        transition: border-color .15s, background .15s, color .15s;
+      }
+      .btn:hover { border-color: var(--teal); color: var(--teal-deep); }
+      .btn svg { width: 16px; height: 16px; flex: 0 0 auto; }
+      .btn.primary { background: var(--teal); border-color: var(--teal); color: #fff; }
+      .btn.primary:hover { background: var(--teal-deep); color: #fff; }
+      .btn.on-dark { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.45); color: #fff; }
+      .btn.on-dark:hover { background: rgba(255,255,255,.26); color: #fff; }
+      .btn.playing { background: var(--gold); border-color: var(--gold); color: #fff; }
+      .btn.recording { background: var(--red); border-color: var(--red); color: #fff; }
+      .btn.mastered { background: var(--green-soft); border-color: var(--teal); color: var(--teal-deep); }
+      .btn:disabled { opacity: .45; cursor: default; }
+      .btn:disabled:hover { border-color: var(--line); color: var(--ink); }
+      .btn.primary:disabled:hover { background: var(--teal); color: #fff; }
+
+      /* ---------- theme switch ---------- */
+      .theme-switch { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+      .theme-switch button {
+        appearance: none; font: inherit; cursor: pointer; min-height: 40px;
+        border-radius: 12px; border: 1px solid var(--line); background: var(--surface);
+        padding: 8px 18px; font-weight: 700; font-size: .95rem; color: var(--ink-soft);
+      }
+      .theme-switch button[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); color: #fff; }
+      .theme-switch button .ar { font-size: 1.02rem; margin-inline-start: 6px; font-weight: 600; }
+
+      /* ---------- phrase cards ---------- */
+      .phrase-list { display: grid; gap: 12px; }
+      @media (min-width: 700px) { .phrase-list { grid-template-columns: 1fr 1fr; } }
+      .phrase {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 18px 18px 14px; box-shadow: var(--shadow);
+      }
+      .phrase .ar-line { font-size: 1.65rem; font-weight: 600; line-height: 1.6; text-align: right; }
+      .phrase .translit { text-align: right; direction: ltr; color: var(--gold); font-style: italic; font-size: .95rem; margin-top: 2px; }
+      .phrase .zh { font-weight: 700; font-size: 1.02rem; margin-top: 6px; }
+      .phrase .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+      .phrase .rec-note { font-size: .82rem; color: var(--red); margin-top: 8px; min-height: 0; }
+      .phrase .rec-note:empty { display: none; }
+
+      /* ---------- dialogues ---------- */
+      .dialogue {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 20px; box-shadow: var(--shadow); margin-bottom: 14px;
+      }
+      .dialogue-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+      .dialogue-head h3 { margin: 0; font-size: 1.08rem; font-weight: 900; }
+      .dialogue-head h3 .ar { color: var(--teal); font-weight: 700; margin-inline-start: 8px; }
+      .turn { display: flex; gap: 10px; margin-bottom: 10px; align-items: flex-start; }
+      .turn .who {
+        flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%; margin-top: 6px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: .8rem; font-weight: 900; color: #fff; background: var(--teal);
+      }
+      .turn.b .who { background: var(--gold); }
+      .bubble {
+        flex: 1; min-width: 0; background: var(--surface-2); border-radius: 14px; padding: 10px 14px;
+        display: flex; align-items: center; gap: 10px;
+      }
+      .turn.b .bubble { background: var(--gold-soft); }
+      .bubble .txt { flex: 1; min-width: 0; }
+      .bubble .ar-line { font-size: 1.3rem; font-weight: 600; line-height: 1.55; text-align: right; }
+      .bubble .zh { font-size: .9rem; color: var(--ink-soft); }
+      .bubble .play {
+        flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line);
+        background: var(--surface); color: var(--teal-deep); cursor: pointer;
+        display: flex; align-items: center; justify-content: center; padding: 0;
+      }
+      .bubble .play svg { width: 17px; height: 17px; }
+      .bubble .play.playing { background: var(--gold); border-color: var(--gold); color: #fff; }
+
+      /* ---------- quiz ---------- */
+      .quiz {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 22px; box-shadow: var(--shadow);
+      }
+      .quiz-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+      .quiz-progress { color: var(--ink-soft); font-size: .9rem; font-weight: 500; }
+      .quiz-score { font-weight: 900; color: var(--teal-deep); }
+      .quiz-play-row { display: flex; align-items: center; gap: 14px; margin: 20px 0 6px; flex-wrap: wrap; }
+      .quiz-play {
+        width: 64px; height: 64px; border-radius: 50%; border: none; cursor: pointer;
+        background: var(--teal); color: #fff; display: flex; align-items: center; justify-content: center;
+      }
+      .quiz-play svg { width: 26px; height: 26px; }
+      .quiz-play.playing { background: var(--gold); }
+      .quiz-q { font-size: 1.05rem; font-weight: 700; }
+      .quiz-q small { display: block; font-weight: 400; color: var(--ink-soft); font-size: .88rem; margin-top: 2px; }
+      .options { display: grid; gap: 10px; margin-top: 16px; }
+      @media (min-width: 640px) { .options { grid-template-columns: 1fr 1fr; } }
+      .option {
+        appearance: none; font: inherit; text-align: left; cursor: pointer; min-height: 52px;
+        background: var(--surface-2); border: 2px solid transparent; border-radius: 14px;
+        padding: 12px 16px; font-size: 1rem; font-weight: 500; color: var(--ink);
+      }
+      .option:hover { border-color: var(--teal); }
+      .option.correct { background: var(--green-soft); border-color: var(--teal); color: var(--teal-deep); font-weight: 700; }
+      .option.wrong { background: var(--red-soft); border-color: var(--red); color: var(--red); }
+      .option:disabled { cursor: default; }
+      .quiz-feedback { margin-top: 14px; font-size: .98rem; min-height: 1.6em; }
+      .quiz-feedback .ar { font-size: 1.25rem; font-weight: 600; }
+      .quiz-actions { margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap; }
+      .quiz-done { text-align: center; padding: 18px 0 6px; }
+      .quiz-done .big { font-size: 2rem; font-weight: 900; }
+      .quiz-done p { color: var(--ink-soft); margin: 6px 0 18px; }
+
+      /* ---------- phrasebook ---------- */
+      .book-group { margin-bottom: 20px; }
+      .book-group h3 { font-size: 1rem; font-weight: 900; margin: 0 0 8px; color: var(--teal-deep); }
+      .book-row {
+        display: flex; align-items: center; gap: 12px;
+        background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+        padding: 8px 12px 8px 16px; margin-bottom: 8px;
+      }
+      .book-row .zh { font-weight: 700; flex: 0 0 auto; min-width: 5.5em; }
+      .book-row .mid { flex: 1; min-width: 0; text-align: right; }
+      .book-row .ar { font-size: 1.3rem; font-weight: 600; display: block; line-height: 1.5; }
+      .book-row .tr { direction: ltr; display: block; text-align: right; color: var(--gold); font-style: italic; font-size: .85rem; }
+      .book-row .play {
+        flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line);
+        background: var(--surface); color: var(--teal-deep); cursor: pointer;
+        display: flex; align-items: center; justify-content: center; padding: 0;
+      }
+      .book-row .play svg { width: 16px; height: 16px; }
+      .book-row .play.playing { background: var(--gold); border-color: var(--gold); color: #fff; }
+      @media (max-width: 480px) {
+        .book-row { flex-wrap: wrap; }
+        .book-row .mid { order: -1; flex-basis: 100%; }
+      }
+
+      /* ---------- typing trainer ---------- */
+      .type-card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 22px; box-shadow: var(--shadow);
+      }
+      .type-stats { display: flex; flex-wrap: wrap; gap: 8px 22px; color: var(--ink-soft); font-size: .9rem; margin-bottom: 14px; }
+      .type-stats b { color: var(--ink); font-size: 1.05rem; }
+      .type-stage { text-align: center; background: var(--surface-2); border-radius: 14px; padding: 20px 14px 16px; }
+      .type-meaning { font-size: 1.05rem; font-weight: 700; }
+      .type-translit { color: var(--gold); font-style: italic; font-size: .92rem; min-height: 1.5em; }
+      .word-display {
+        direction: rtl; font-family: "Noto Naskh Arabic", serif; font-size: clamp(2.2rem, 8vw, 3rem);
+        line-height: 1.5; min-height: 1.5em; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px;
+        transition: opacity .12s;
+      }
+      .word-display .ch { min-width: .55em; }
+      .word-display .ch.pending { color: var(--ink-soft); opacity: .55; }
+      .word-display .ch.correct { color: var(--teal); }
+      .word-display .ch.wrong { color: var(--red); }
+      .word-display .ch.current { border-bottom: 3px solid var(--gold); }
+      .type-hint { font-size: .82rem; color: var(--ink-soft); margin-top: 10px; }
+      .type-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 16px; }
+      .type-toggles { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 10px; }
+      .osk { margin-top: 18px; }
+      .osk-row { display: flex; justify-content: center; gap: 5px; margin-bottom: 5px; }
+      .osk-key {
+        flex: 1 1 0; max-width: 52px; min-height: 48px; border-radius: 10px; cursor: pointer;
+        background: var(--surface); border: 1px solid var(--line); color: var(--ink);
+        font-family: "Noto Naskh Arabic", serif; font-size: 1.25rem;
+        display: flex; align-items: center; justify-content: center; padding: 0 2px;
+      }
+      .osk-key:active { background: var(--teal); color: #fff; }
+      .osk-key.special { font-family: inherit; font-size: .8rem; color: var(--ink-soft); max-width: 76px; }
+      .osk-key.space { max-width: none; flex: 3 1 0; font-family: inherit; font-size: .8rem; color: var(--ink-soft); }
+      .err-box { margin-top: 20px; border-top: 1px dashed var(--line); padding-top: 16px; }
+      .err-box h3 { margin: 0 0 10px; font-size: 1rem; font-weight: 900; }
+      .err-list { display: grid; gap: 8px; }
+      .err-item {
+        display: flex; align-items: center; gap: 12px; background: var(--surface-2);
+        border-radius: 12px; padding: 8px 12px 8px 16px;
+      }
+      .err-item .zh { font-weight: 700; }
+      .err-item .ar { flex: 1; text-align: right; font-size: 1.3rem; font-weight: 600; }
+      .err-empty { color: var(--ink-soft); font-size: .9rem; }
+
+      /* ---------- alphabet ---------- */
+      .letter-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 10px; }
+      .letter-card {
+        appearance: none; font: inherit; cursor: pointer; text-align: center;
+        background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+        padding: 14px 6px 10px; box-shadow: var(--shadow); color: var(--ink);
+      }
+      .letter-card:hover { border-color: var(--teal); }
+      .letter-card .big { font-family: "Noto Naskh Arabic", serif; font-size: 2rem; line-height: 1.3; display: block; }
+      .letter-card .nm { font-size: .78rem; color: var(--ink-soft); display: block; margin-top: 4px; }
+      .letter-card .nm b { color: var(--ink); font-weight: 700; }
+
+      /* ---------- lianwuben ---------- */
+      .lian-card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 22px; box-shadow: var(--shadow);
+        display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px;
+      }
+      .lian-card .txt { flex: 1 1 260px; }
+      .lian-card h3 { margin: 0 0 4px; font-size: 1.1rem; font-weight: 900; }
+      .lian-card h3 .ar { color: var(--teal); margin-inline-start: 8px; }
+      .lian-card p { margin: 0; color: var(--ink-soft); font-size: .94rem; }
+
+      footer { margin-top: 44px; color: var(--ink-soft); font-size: .85rem; text-align: center; }
+      .toast {
+        position: fixed; left: 50%; transform: translateX(-50%) translateY(20px);
+        bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 18px);
+        background: var(--ink); color: var(--bg); padding: 10px 20px; border-radius: 999px;
+        font-size: .9rem; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; z-index: 50;
+        max-width: calc(100vw - 32px); text-align: center;
+      }
+      .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        .toast { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hero">
+        <h1>阿拉伯语听力与口语 <span class="ar" lang="ar">العربية</span></h1>
+        <p class="lede">从听懂第一句问候开始：听原声、开口跟读、在情景对话里把句子用起来。适合零基础，每天十分钟。</p>
+        <div class="hero-stats">
+          <span class="stat-chip"><b>24</b> 句实用短语</span>
+          <span class="stat-chip"><b>4</b> 段情景对话</span>
+          <span class="stat-chip"><b>8</b> 题听力测验</span>
+          <span class="stat-chip"><b>53</b> 个打字词条</span>
+          <span class="stat-chip">本次已掌握 <b id="masteredCount">0</b> 句</span>
+        </div>
+      </header>
+
+      <nav class="tabs" aria-label="页面导航">
+        <a href="#today">今日一句</a>
+        <a href="#lessons">主题课程</a>
+        <a href="#dialogues">情景对话</a>
+        <a href="#quiz">听力测验</a>
+        <a href="#typing">打字练习</a>
+        <a href="#letters">字母表</a>
+        <a href="#lianwuben">连五本</a>
+      </nav>
+
+      <section id="today" aria-label="今日一句">
+        <div class="today" id="todayCard"></div>
+      </section>
+
+      <section id="lessons">
+        <div class="sec-head">
+          <h2>主题课程</h2>
+          <span class="hint">先听原声，再点麦克风跟读，和原声对比着听</span>
+        </div>
+        <div class="theme-switch" id="themeSwitch" role="group" aria-label="选择主题"></div>
+        <div class="phrase-list" id="phraseList"></div>
+      </section>
+
+      <section id="dialogues">
+        <div class="sec-head">
+          <h2>情景对话</h2>
+          <span class="hint">逐句听，或连起来完整播放一遍</span>
+        </div>
+        <div id="dialogueList"></div>
+      </section>
+
+      <section id="quiz">
+        <div class="sec-head">
+          <h2>听力测验</h2>
+          <span class="hint">只听声音，选出你听到的意思</span>
+        </div>
+        <div class="quiz" id="quizBox"></div>
+      </section>
+
+      <section id="typing">
+        <div class="sec-head">
+          <h2>打字背单词</h2>
+          <span class="hint">照着打一遍，打错一个字母整词重来</span>
+        </div>
+        <div class="theme-switch" id="dictSwitch" role="group" aria-label="选择打字词库"></div>
+        <div class="type-card">
+          <div class="type-stats">
+            <span>正确 <b id="tsCorrect">0</b></span>
+            <span>错误 <b id="tsWrong">0</b></span>
+            <span>WPM <b id="tsWpm">0</b></span>
+            <span>进度 <b id="tsProgress">0/0</b></span>
+          </div>
+          <div class="type-stage">
+            <div class="type-meaning" id="typeMeaning">点「开始」练第一组</div>
+            <div class="type-translit" id="typeTranslit"></div>
+            <div class="word-display" id="wordDisplay" lang="ar"></div>
+            <div class="type-hint">用下方屏幕键盘，或电脑上的阿语键盘输入</div>
+          </div>
+          <div class="type-actions">
+            <button class="btn" id="btnTypeSpeak">发音</button>
+            <button class="btn primary" id="btnTypeStart">开始</button>
+            <button class="btn" id="btnTypeRestart">重来</button>
+          </div>
+          <div class="type-toggles">
+            <button class="btn mastered" id="togSound" aria-pressed="true">自动发音：开</button>
+            <button class="btn" id="togDictation" aria-pressed="false">默写：关</button>
+            <button class="btn mastered" id="togShuffle" aria-pressed="true">随机：开</button>
+          </div>
+          <div class="osk" id="osk"></div>
+          <div class="err-box">
+            <h3>错题本 <span id="errCount" style="color:var(--ink-soft);font-weight:500"></span></h3>
+            <div class="err-list" id="errList"><div class="err-empty">打错的词会出现在这里，可以集中再练。</div></div>
+            <div class="type-actions" style="justify-content:flex-start">
+              <button class="btn" id="btnPracticeErrors">练习错题</button>
+              <button class="btn" id="btnClearErrors">清空错题</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="letters">
+        <div class="sec-head">
+          <h2>字母表</h2>
+          <span class="hint">28 个字母，点任意字母听它的读音</span>
+        </div>
+        <div class="letter-grid" id="letterGrid"></div>
+      </section>
+
+      <section id="lianwuben">
+        <div class="sec-head">
+          <h2>连五本</h2>
+          <span class="hint">阿语词法专项</span>
+        </div>
+        <div class="lian-card">
+          <div class="txt">
+            <h3>连五本 · 阿语词法 <span class="ar" lang="ar">الصرف</span></h3>
+            <p>《连五本 · 阿语基础知识》经汉对照完整版（370 页 PDF）已合并到本站，点开即可阅读原版排版。</p>
+          </div>
+          <a class="btn primary" href="lianwuben.html" style="text-decoration:none">打开连五本</a>
+        </div>
+      </section>
+
+      <footer>现代标准阿拉伯语（MSA）发音 · 罗马音标供参考，重音和长音多听原声模仿最准</footer>
+    </div>
+
+    <div class="toast" id="toast" role="status"></div>
+    <audio id="player" preload="none"></audio>
+
+    <script>
+      "use strict";
+      /* ---------------- data ---------------- */
+      var THEMES = [
+        { id: "greet", name: "问候介绍", ar: "التحية", phrases: [
+          { f: "g1", ar: "مرحبا", tr: "marḥaban", zh: "你好" },
+          { f: "g2", ar: "صباح الخير", tr: "ṣabāḥ al-khayr", zh: "早上好" },
+          { f: "g3", ar: "مساء الخير", tr: "masā' al-khayr", zh: "晚上好" },
+          { f: "g4", ar: "كيف حالك؟", tr: "kayfa ḥāluk?", zh: "你好吗？" },
+          { f: "g5", ar: "أنا بخير، شكرا", tr: "anā bi-khayr, shukran", zh: "我很好，谢谢" },
+          { f: "g6", ar: "ما اسمك؟", tr: "mā ismuk?", zh: "你叫什么名字？" },
+          { f: "g7", ar: "تشرفت بمعرفتك", tr: "tasharraftu bi-maʿrifatik", zh: "很高兴认识你" },
+          { f: "g8", ar: "إلى اللقاء", tr: "ilā al-liqā'", zh: "再见" }
+        ]},
+        { id: "daily", name: "日常生活", ar: "الحياة اليومية", phrases: [
+          { f: "d1", ar: "شكرا جزيلا", tr: "shukran jazīlan", zh: "非常感谢" },
+          { f: "d2", ar: "من فضلك", tr: "min faḍlik", zh: "请；麻烦你" },
+          { f: "d3", ar: "عفوا", tr: "ʿafwan", zh: "不客气；劳驾" },
+          { f: "d4", ar: "أين الحمام؟", tr: "ayna al-ḥammām?", zh: "洗手间在哪里？" },
+          { f: "d5", ar: "لا أفهم", tr: "lā afham", zh: "我不明白" },
+          { f: "d6", ar: "هل تتكلم الإنجليزية؟", tr: "hal tatakallam al-injlīziyya?", zh: "你会说英语吗？" },
+          { f: "d7", ar: "أريد هذا، من فضلك", tr: "urīdu hādhā, min faḍlik", zh: "我想要这个，谢谢" },
+          { f: "d8", ar: "كم الساعة الآن؟", tr: "kam as-sāʿa al-ān?", zh: "现在几点？" }
+        ]},
+        { id: "travel", name: "出行交通", ar: "السفر", phrases: [
+          { f: "t1", ar: "أين محطة القطار؟", tr: "ayna maḥaṭṭat al-qiṭār?", zh: "火车站在哪里？" },
+          { f: "t2", ar: "أريد الذهاب إلى المطار", tr: "urīdu adh-dhahāb ilā al-maṭār", zh: "我想去机场" },
+          { f: "t3", ar: "كم ثمن التذكرة؟", tr: "kam thaman at-tadhkira?", zh: "票多少钱？" },
+          { f: "t4", ar: "توقف هنا، من فضلك", tr: "tawaqqaf hunā, min faḍlik", zh: "请在这里停车" },
+          { f: "t5", ar: "هل هذا بعيد؟", tr: "hal hādhā baʿīd?", zh: "这里离得远吗？" },
+          { f: "t6", ar: "انعطف يمينا", tr: "inʿaṭif yamīnan", zh: "向右转" },
+          { f: "t7", ar: "أحتاج إلى مساعدة", tr: "aḥtāju ilā musāʿada", zh: "我需要帮助" },
+          { f: "t8", ar: "بكم هذا؟", tr: "bi-kam hādhā?", zh: "这个多少钱？" }
+        ]}
+      ];
+
+      var DIALOGUES = [
+        { title: "初次见面", ar: "التعارف", lines: [
+          { who: "A", f: "c1a", ar: "صباح الخير! كيف حالك؟", zh: "早上好！你好吗？" },
+          { who: "B", f: "c1b", ar: "صباح النور! أنا بخير، شكرا. وأنت؟", zh: "早上好！我很好，谢谢。你呢？" },
+          { who: "A", f: "c1c", ar: "أنا بخير أيضا. ما اسمك؟", zh: "我也很好。你叫什么名字？" },
+          { who: "B", f: "c1d", ar: "اسمي سارة. تشرفت بمعرفتك!", zh: "我叫萨拉。很高兴认识你！" }
+        ]},
+        { title: "在餐厅点单", ar: "في المطعم", lines: [
+          { who: "A", f: "c2a", ar: "مساء الخير، أريد طاولة لشخصين، من فضلك.", zh: "晚上好，我想要一张两人桌，谢谢。" },
+          { who: "B", f: "c2b", ar: "أهلا وسهلا! تفضل، هذه القائمة.", zh: "欢迎！请坐，这是菜单。" },
+          { who: "A", f: "c2c", ar: "شكرا. أريد الشاي بالنعناع، من فضلك.", zh: "谢谢。我想要薄荷茶，谢谢。" },
+          { who: "B", f: "c2d", ar: "حسنا، سيكون جاهزا حالا.", zh: "好的，马上就好。" }
+        ]},
+        { title: "问路去车站", ar: "السؤال عن الطريق", lines: [
+          { who: "A", f: "c3a", ar: "عفوا، أين محطة القطار؟", zh: "劳驾，火车站在哪里？" },
+          { who: "B", f: "c3b", ar: "المحطة قريبة. امشِ مستقيما ثم انعطف يمينا.", zh: "车站很近。一直往前走，然后右转。" },
+          { who: "A", f: "c3c", ar: "هل هي بعيدة؟", zh: "远吗？" },
+          { who: "B", f: "c3d", ar: "لا، خمس دقائق فقط.", zh: "不远，只要五分钟。" }
+        ]},
+        { title: "打车去机场", ar: "إلى المطار", lines: [
+          { who: "A", f: "c4a", ar: "أريد الذهاب إلى المطار، من فضلك.", zh: "我想去机场，谢谢。" },
+          { who: "B", f: "c4b", ar: "حسنا، هل لديك حقائب؟", zh: "好的，你有行李吗？" },
+          { who: "A", f: "c4c", ar: "نعم، حقيبة واحدة. كم الأجرة؟", zh: "有，一个行李箱。车费多少钱？" },
+          { who: "B", f: "c4d", ar: "خمسون درهما.", zh: "五十迪拉姆。" }
+        ]}
+      ];
+
+      var ALL = [];
+      THEMES.forEach(function (t) { t.phrases.forEach(function (p) { ALL.push(p); }); });
+      var BY_FILE = {};
+      ALL.forEach(function (p) { BY_FILE[p.f] = p; });
+
+      var QUIZ_FILES = ["g1", "g2", "d1", "d4", "d5", "t2", "t3", "g8"];
+
+      /* ---------------- icons ---------------- */
+      var ICON_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
+      var ICON_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>';
+      var ICON_MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" stroke="none"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>';
+      var ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg>';
+      var ICON_REPLAY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5A9 9 0 1 1 3 13.5"/><path d="M3.5 3.8v4.7h4.7"/></svg>';
+
+      /* ---------------- audio player (one at a time) ---------------- */
+      var player = document.getElementById("player");
+      var playingBtns = [];
+      var playQueue = null;
+
+      function markPlaying(btn, on) {
+        if (!btn) return;
+        btn.classList.toggle("playing", on);
+        var svg = btn.querySelector("svg");
+        if (svg) svg.outerHTML = on ? ICON_PAUSE : ICON_PLAY;
+      }
+      function clearPlaying() {
+        playingBtns.forEach(function (b) { markPlaying(b, false); });
+        playingBtns = [];
+      }
+
+      function arabicTextForFile(file) {
+        var found = "";
+        try {
+          THEMES.forEach(function (t) { t.phrases.forEach(function (p) { if (p.f === file) found = p.ar; }); });
+          DIALOGUES.forEach(function (d) { (d.lines || []).forEach(function (l) { if (l.f === file) found = l.ar; }); });
+          if (typeof LETTERS !== "undefined") LETTERS.forEach(function (l) { if (l.f === file) found = l.ar; });
+          if (typeof TYPE_DICTS !== "undefined") TYPE_DICTS.forEach(function (d) { d.words.forEach(function (w) { if (w.f === file) found = w.ar; }); });
+        } catch (e) {}
+        return found;
+      }
+      function speakFallback(file, onEnd) {
+        var text = arabicTextForFile(file);
+        if (!text || !("speechSynthesis" in window)) { clearPlaying(); toast("音频播放失败，请再试一次"); return; }
+        try {
+          speechSynthesis.cancel();
+          var u = new SpeechSynthesisUtterance(text);
+          u.lang = "ar-SA"; u.rate = 0.85;
+          u.onend = function () { clearPlaying(); if (onEnd) onEnd(); };
+          u.onerror = function () { clearPlaying(); if (onEnd) onEnd(); };
+          speechSynthesis.speak(u);
+        } catch (e) { clearPlaying(); }
+      }
+      function playFile(file, btn, onEnd) {
+        if (player.dataset.current === file && !player.paused) {
+          player.pause();
+          clearPlaying();
+          playQueue = null;
+          player.dataset.current = "";
+          return;
+        }
+        clearPlaying();
+        playQueue = onEnd || null;
+        player.src = "assets/audio/" + file + ".mp3";
+        player.dataset.current = file;
+        if (btn) { markPlaying(btn, true); playingBtns.push(btn); }
+        var p = player.play();
+        if (p && p.catch) p.catch(function () { speakFallback(file, onEnd); });
+      }
+      player.addEventListener("error", function () { if (player.dataset.current) { var f = player.dataset.current, q = playQueue; playQueue = null; player.dataset.current = ""; speakFallback(f, q); } });
+      player.addEventListener("ended", function () {
+        clearPlaying();
+        player.dataset.current = "";
+        if (playQueue) { var q = playQueue; playQueue = null; q(); }
+      });
+      player.addEventListener("pause", function () {
+        if (player.dataset.current === "" ) clearPlaying();
+      });
+
+      /* ---------------- toast ---------------- */
+      var toastEl = document.getElementById("toast");
+      var toastTimer = null;
+      function toast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 2400);
+      }
+
+      /* ---------------- state (this visit only) ---------------- */
+      var mastered = {};
+      var recordings = {}; /* file -> blob URL */
+      function refreshMasteredCount() {
+        document.getElementById("masteredCount").textContent = Object.keys(mastered).length;
+      }
+
+      /* ---------------- recorder ---------------- */
+      var mediaRecorder = null;
+      var recChunks = [];
+      var recTarget = null; /* {file, btn, noteEl, playRecBtn} */
+      function stopRecording() {
+        if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
+      }
+      function toggleRecord(file, btn, noteEl, playRecBtn) {
+        if (recTarget && recTarget.file === file && mediaRecorder && mediaRecorder.state === "recording") {
+          stopRecording();
+          return;
+        }
+        if (!navigator.mediaDevices || !window.MediaRecorder) {
+          noteEl.textContent = "当前浏览器不支持录音，可以大声跟读原声练习。";
+          return;
+        }
+        navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+          stopRecording();
+          recChunks = [];
+          recTarget = { file: file, btn: btn, noteEl: noteEl, playRecBtn: playRecBtn, stream: stream };
+          mediaRecorder = new MediaRecorder(stream);
+          mediaRecorder.ondataavailable = function (e) { if (e.data.size) recChunks.push(e.data); };
+          mediaRecorder.onstop = function () {
+            stream.getTracks().forEach(function (t) { t.stop(); });
+            btn.classList.remove("recording");
+            btn.innerHTML = ICON_MIC + "<span>跟读录音</span>";
+            if (recChunks.length) {
+              if (recordings[file]) URL.revokeObjectURL(recordings[file]);
+              recordings[file] = URL.createObjectURL(new Blob(recChunks, { type: recChunks[0].type || "audio/webm" }));
+              playRecBtn.disabled = false;
+              noteEl.textContent = "录好了，点「听我的」和原声对比一下。";
+            }
+            recTarget = null;
+          };
+          mediaRecorder.start();
+          btn.classList.add("recording");
+          btn.innerHTML = ICON_MIC + "<span>录音中…点这里结束</span>";
+          noteEl.textContent = "";
+        }).catch(function () {
+          noteEl.textContent = "没有拿到麦克风权限，可以先大声跟读原声练习。";
+        });
+      }
+      function playRecording(file) {
+        if (!recordings[file]) return;
+        clearPlaying();
+        playQueue = null;
+        player.src = recordings[file];
+        player.dataset.current = "rec:" + file;
+        var p = player.play();
+        if (p && p.catch) p.catch(function () {});
+      }
+
+      /* ---------------- phrase card ---------------- */
+      function makeActions(p) {
+        var box = document.createElement("div");
+        box.className = "actions";
+
+        var playBtn = document.createElement("button");
+        playBtn.className = "btn primary";
+        playBtn.innerHTML = ICON_PLAY + "<span>听原声</span>";
+        playBtn.addEventListener("click", function () { playFile(p.f, playBtn); });
+
+        var recBtn = document.createElement("button");
+        recBtn.className = "btn";
+        recBtn.innerHTML = ICON_MIC + "<span>跟读录音</span>";
+
+        var myBtn = document.createElement("button");
+        myBtn.className = "btn";
+        myBtn.innerHTML = ICON_REPLAY + "<span>听我的</span>";
+        myBtn.disabled = true;
+        myBtn.addEventListener("click", function () { playRecording(p.f); });
+
+        var note = document.createElement("div");
+        note.className = "rec-note";
+
+        recBtn.addEventListener("click", function () { toggleRecord(p.f, recBtn, note, myBtn); });
+
+        var doneBtn = document.createElement("button");
+        doneBtn.className = "btn";
+        doneBtn.innerHTML = ICON_CHECK + "<span>标记掌握</span>";
+        doneBtn.setAttribute("aria-pressed", "false");
+        doneBtn.addEventListener("click", function () {
+          if (mastered[p.f]) {
+            delete mastered[p.f];
+            doneBtn.classList.remove("mastered");
+            doneBtn.innerHTML = ICON_CHECK + "<span>标记掌握</span>";
+            doneBtn.setAttribute("aria-pressed", "false");
+          } else {
+            mastered[p.f] = true;
+            doneBtn.classList.add("mastered");
+            doneBtn.innerHTML = ICON_CHECK + "<span>已掌握</span>";
+            doneBtn.setAttribute("aria-pressed", "true");
+          }
+          refreshMasteredCount();
+        });
+
+        box.appendChild(playBtn);
+        box.appendChild(recBtn);
+        box.appendChild(myBtn);
+        box.appendChild(doneBtn);
+        return { box: box, note: note };
+      }
+
+      function phraseCard(p) {
+        var card = document.createElement("article");
+        card.className = "phrase";
+        var ar = document.createElement("div");
+        ar.className = "ar ar-line"; ar.lang = "ar"; ar.textContent = p.ar;
+        var tr = document.createElement("div");
+        tr.className = "translit"; tr.textContent = p.tr;
+        var zh = document.createElement("div");
+        zh.className = "zh"; zh.textContent = p.zh;
+        var acts = makeActions(p);
+        card.appendChild(ar); card.appendChild(tr); card.appendChild(zh);
+        card.appendChild(acts.box); card.appendChild(acts.note);
+        return card;
+      }
+
+      /* ---------------- today ---------------- */
+      (function buildToday() {
+        var now = new Date();
+        var start = new Date(now.getFullYear(), 0, 0);
+        var day = Math.floor((now - start) / 86400000);
+        var p = ALL[day % ALL.length];
+        var card = document.getElementById("todayCard");
+        var label = document.createElement("div");
+        label.className = "label";
+        label.textContent = "今日一句 · " + (now.getMonth() + 1) + "月" + now.getDate() + "日";
+        var ar = document.createElement("div");
+        ar.className = "ar ar-big"; ar.lang = "ar"; ar.textContent = p.ar;
+        var tr = document.createElement("div");
+        tr.className = "translit"; tr.textContent = p.tr;
+        var zh = document.createElement("div");
+        zh.className = "zh"; zh.textContent = p.zh;
+        var row = document.createElement("div");
+        row.className = "row";
+        var playBtn = document.createElement("button");
+        playBtn.className = "btn on-dark";
+        playBtn.innerHTML = ICON_PLAY + "<span>听原声</span>";
+        playBtn.addEventListener("click", function () { playFile(p.f, playBtn); });
+        var goBtn = document.createElement("button");
+        goBtn.className = "btn on-dark";
+        goBtn.innerHTML = ICON_MIC + "<span>去跟读这句</span>";
+        goBtn.addEventListener("click", function () {
+          document.getElementById("lessons").scrollIntoView({ behavior: "smooth" });
+        });
+        row.appendChild(playBtn); row.appendChild(goBtn);
+        card.appendChild(label); card.appendChild(ar); card.appendChild(tr);
+        card.appendChild(zh); card.appendChild(row);
+      })();
+
+      /* ---------------- lessons ---------------- */
+      var currentTheme = THEMES[0].id;
+      var switchBox = document.getElementById("themeSwitch");
+      var listBox = document.getElementById("phraseList");
+      THEMES.forEach(function (t) {
+        var b = document.createElement("button");
+        b.innerHTML = t.name + '<span class="ar" lang="ar">' + t.ar + "</span>";
+        b.setAttribute("aria-pressed", t.id === currentTheme ? "true" : "false");
+        b.addEventListener("click", function () {
+          currentTheme = t.id;
+          switchBox.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
+          b.setAttribute("aria-pressed", "true");
+          renderPhrases();
+        });
+        switchBox.appendChild(b);
+      });
+      function renderPhrases() {
+        listBox.innerHTML = "";
+        var theme = THEMES.filter(function (t) { return t.id === currentTheme; })[0];
+        theme.phrases.forEach(function (p) { listBox.appendChild(phraseCard(p)); });
+      }
+      renderPhrases();
+
+      /* ---------------- dialogues ---------------- */
+      var dlgBox = document.getElementById("dialogueList");
+      DIALOGUES.forEach(function (d) {
+        var card = document.createElement("article");
+        card.className = "dialogue";
+        var head = document.createElement("div");
+        head.className = "dialogue-head";
+        var h = document.createElement("h3");
+        h.innerHTML = "";
+        h.appendChild(document.createTextNode(d.title));
+        var arSpan = document.createElement("span");
+        arSpan.className = "ar"; arSpan.lang = "ar"; arSpan.textContent = d.ar;
+        h.appendChild(arSpan);
+        var playAll = document.createElement("button");
+        playAll.className = "btn";
+        playAll.innerHTML = ICON_PLAY + "<span>完整播放</span>";
+        head.appendChild(h); head.appendChild(playAll);
+        card.appendChild(head);
+
+        var lineBtns = [];
+        d.lines.forEach(function (line) {
+          var turn = document.createElement("div");
+          turn.className = "turn" + (line.who === "B" ? " b" : "");
+          var who = document.createElement("div");
+          who.className = "who"; who.textContent = line.who;
+          var bubble = document.createElement("div");
+          bubble.className = "bubble";
+          var txt = document.createElement("div");
+          txt.className = "txt";
+          var ar = document.createElement("div");
+          ar.className = "ar ar-line"; ar.lang = "ar"; ar.textContent = line.ar;
+          var zh = document.createElement("div");
+          zh.className = "zh"; zh.textContent = line.zh;
+          txt.appendChild(ar); txt.appendChild(zh);
+          var pb = document.createElement("button");
+          pb.className = "play";
+          pb.setAttribute("aria-label", "播放这一句");
+          pb.innerHTML = ICON_PLAY;
+          pb.addEventListener("click", function () { playFile(line.f, pb); });
+          lineBtns.push({ f: line.f, btn: pb });
+          bubble.appendChild(txt); bubble.appendChild(pb);
+          turn.appendChild(who); turn.appendChild(bubble);
+          card.appendChild(turn);
+        });
+
+        playAll.addEventListener("click", function () {
+          if (!player.paused && player.dataset.current && player.dataset.current.charAt(0) === "c") {
+            player.pause(); clearPlaying(); playQueue = null; player.dataset.current = "";
+            playAll.innerHTML = ICON_PLAY + "<span>完整播放</span>";
+            return;
+          }
+          playAll.innerHTML = ICON_PAUSE + "<span>停止</span>";
+          var i = 0;
+          function next() {
+            if (i >= lineBtns.length) {
+              playAll.innerHTML = ICON_PLAY + "<span>完整播放</span>";
+              return;
+            }
+            var item = lineBtns[i++];
+            playFile(item.f, item.btn, next);
+          }
+          next();
+        });
+
+        dlgBox.appendChild(card);
+      });
+
+      /* ---------------- quiz ---------------- */
+      var quizBox = document.getElementById("quizBox");
+      var quizState = null;
+      function shuffled(arr) {
+        var a = arr.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+      function buildQuiz() {
+        var order = shuffled(QUIZ_FILES);
+        quizState = { order: order, idx: 0, score: 0, answered: false, options: [] };
+        renderQuizQ();
+      }
+      function renderQuizQ() {
+        var s = quizState;
+        if (s.idx >= s.order.length) { renderQuizDone(); return; }
+        var p = BY_FILE[s.order[s.idx]];
+        var distract = shuffled(ALL.filter(function (x) { return x.f !== p.f; })).slice(0, 3);
+        s.options = shuffled([p].concat(distract));
+        s.answered = false;
+        quizBox.innerHTML = "";
+
+        var top = document.createElement("div");
+        top.className = "quiz-top";
+        var prog = document.createElement("span");
+        prog.className = "quiz-progress";
+        prog.textContent = "第 " + (s.idx + 1) + " / " + s.order.length + " 题";
+        var score = document.createElement("span");
+        score.className = "quiz-score";
+        score.textContent = "得分 " + s.score;
+        top.appendChild(prog); top.appendChild(score);
+        quizBox.appendChild(top);
+
+        var row = document.createElement("div");
+        row.className = "quiz-play-row";
+        var playBtn = document.createElement("button");
+        playBtn.className = "quiz-play";
+        playBtn.setAttribute("aria-label", "播放题目音频");
+        playBtn.innerHTML = ICON_PLAY;
+        playBtn.addEventListener("click", function () { playFile(p.f, playBtn); });
+        var q = document.createElement("div");
+        q.className = "quiz-q";
+        q.appendChild(document.createTextNode("你听到的这句话是什么意思？"));
+        var small = document.createElement("small");
+        small.textContent = "点圆钮播放，可以多听几遍再作答";
+        q.appendChild(small);
+        row.appendChild(playBtn); row.appendChild(q);
+        quizBox.appendChild(row);
+
+        var opts = document.createElement("div");
+        opts.className = "options";
+        var feedback = document.createElement("div");
+        feedback.className = "quiz-feedback";
+        var actions = document.createElement("div");
+        actions.className = "quiz-actions";
+
+        s.options.forEach(function (opt) {
+          var b = document.createElement("button");
+          b.className = "option";
+          b.textContent = opt.zh;
+          b.addEventListener("click", function () {
+            if (s.answered) return;
+            s.answered = true;
+            opts.querySelectorAll(".option").forEach(function (x) { x.disabled = true; });
+            if (opt.f === p.f) {
+              s.score++;
+              b.classList.add("correct");
+              feedback.innerHTML = "答对了！";
+            } else {
+              b.classList.add("wrong");
+              opts.querySelectorAll(".option").forEach(function (x) {
+                if (x.textContent === p.zh) x.classList.add("correct");
+              });
+              feedback.innerHTML = "再想想——正确答案是「" + p.zh + "」。";
+            }
+            var arSpan = document.createElement("span");
+            arSpan.className = "ar"; arSpan.lang = "ar"; arSpan.textContent = " " + p.ar;
+            feedback.appendChild(arSpan);
+            score.textContent = "得分 " + s.score;
+            var next = document.createElement("button");
+            next.className = "btn primary";
+            next.textContent = s.idx + 1 >= s.order.length ? "看成绩" : "下一题";
+            next.addEventListener("click", function () { s.idx++; renderQuizQ(); });
+            actions.appendChild(next);
+          });
+          opts.appendChild(b);
+        });
+        quizBox.appendChild(opts);
+        quizBox.appendChild(feedback);
+        quizBox.appendChild(actions);
+      }
+      function renderQuizDone() {
+        var s = quizState;
+        quizBox.innerHTML = "";
+        var done = document.createElement("div");
+        done.className = "quiz-done";
+        var big = document.createElement("div");
+        big.className = "big";
+        big.textContent = s.score + " / " + s.order.length + " 题";
+        var msg = document.createElement("p");
+        msg.textContent = s.score >= 7 ? "耳朵已经很灵了，去对话区把这些句子用起来吧。" :
+          s.score >= 4 ? "不错的开始，把答错的句子回课程里再听几遍。" :
+          "没关系，先回课程多听原声，再来挑战一次。";
+        var again = document.createElement("button");
+        again.className = "btn primary";
+        again.textContent = "再来一轮";
+        again.addEventListener("click", buildQuiz);
+        done.appendChild(big); done.appendChild(msg); done.appendChild(again);
+        quizBox.appendChild(done);
+      }
+      buildQuiz();
+
+      /* ---------------- alphabet & typing data (from the arabic-learn repo) ---------------- */
+      var LETTERS = [
+        { ar: "ا", name: "Alif", zh: "艾利夫" }, { ar: "ب", name: "Ba", zh: "巴" },
+        { ar: "ت", name: "Ta", zh: "塔" }, { ar: "ث", name: "Tha", zh: "萨" },
+        { ar: "ج", name: "Jim", zh: "吉姆" }, { ar: "ح", name: "Ha", zh: "哈" },
+        { ar: "خ", name: "Kha", zh: "哈" }, { ar: "د", name: "Dal", zh: "达勒" },
+        { ar: "ذ", name: "Dhal", zh: "扎勒" }, { ar: "ر", name: "Ra", zh: "拉" },
+        { ar: "ز", name: "Zay", zh: "扎伊" }, { ar: "س", name: "Sin", zh: "辛" },
+        { ar: "ش", name: "Shin", zh: "辛" }, { ar: "ص", name: "Sad", zh: "萨德" },
+        { ar: "ض", name: "Dad", zh: "达德" }, { ar: "ط", name: "Ta", zh: "塔" },
+        { ar: "ظ", name: "Za", zh: "扎" }, { ar: "ع", name: "Ayn", zh: "艾因" },
+        { ar: "غ", name: "Ghayn", zh: "盖因" }, { ar: "ف", name: "Fa", zh: "法" },
+        { ar: "ق", name: "Qaf", zh: "卡夫" }, { ar: "ك", name: "Kaf", zh: "卡夫" },
+        { ar: "ل", name: "Lam", zh: "拉姆" }, { ar: "م", name: "Mim", zh: "米姆" },
+        { ar: "ن", name: "Nun", zh: "努恩" }, { ar: "ه", name: "Ha", zh: "哈" },
+        { ar: "و", name: "Waw", zh: "瓦乌" }, { ar: "ي", name: "Ya", zh: "亚" }
+      ];
+      LETTERS.forEach(function (l, i) { l.f = "L" + (i + 1); });
+
+      var TYPE_DICTS = [
+        { id: "letters", name: "28 个字母", words: LETTERS.map(function (l) { return { ar: l.ar, tr: l.name, zh: l.zh, f: l.f }; }) },
+        { id: "greet", name: "问候", words: [
+          { ar: "مرحبا", tr: "marhaban", zh: "你好", f: "g1" },
+          { ar: "السلام عليكم", tr: "as-salamu alaykum", zh: "愿你平安", f: "x1" },
+          { ar: "صباح الخير", tr: "sabah al-khayr", zh: "早上好", f: "g2" },
+          { ar: "مساء الخير", tr: "masa al-khayr", zh: "晚上好", f: "g3" },
+          { ar: "شكرا", tr: "shukran", zh: "谢谢", f: "x2" },
+          { ar: "عفوا", tr: "afwan", zh: "不客气", f: "d3" },
+          { ar: "نعم", tr: "naam", zh: "是", f: "x3" },
+          { ar: "لا", tr: "la", zh: "不", f: "x4" }
+        ]},
+        { id: "numbers", name: "数字", words: [
+          { ar: "واحد", tr: "wahid", zh: "1", f: "n1" }, { ar: "اثنان", tr: "ithnan", zh: "2", f: "n2" },
+          { ar: "ثلاثة", tr: "thalatha", zh: "3", f: "n3" }, { ar: "أربعة", tr: "arbaa", zh: "4", f: "n4" },
+          { ar: "خمسة", tr: "khamsa", zh: "5", f: "n5" }, { ar: "ستة", tr: "sitta", zh: "6", f: "n6" },
+          { ar: "سبعة", tr: "sabaa", zh: "7", f: "n7" }, { ar: "ثمانية", tr: "thamaniya", zh: "8", f: "n8" },
+          { ar: "تسعة", tr: "tisaa", zh: "9", f: "n9" }, { ar: "عشرة", tr: "ashara", zh: "10", f: "n10" }
+        ]},
+        { id: "weekdays", name: "星期", words: [
+          { ar: "الأحد", tr: "al-ahad", zh: "周日", f: "w1" }, { ar: "الإثنين", tr: "al-ithnayn", zh: "周一", f: "w2" },
+          { ar: "الثلاثاء", tr: "ath-thalatha", zh: "周二", f: "w3" }, { ar: "الأربعاء", tr: "al-arbi'a", zh: "周三", f: "w4" },
+          { ar: "الخميس", tr: "al-khamis", zh: "周四", f: "w5" }, { ar: "الجمعة", tr: "al-juma", zh: "周五", f: "w6" },
+          { ar: "السبت", tr: "as-sabt", zh: "周六", f: "w7" }
+        ]}
+      ];
+
+      /* ---------------- alphabet grid ---------------- */
+      var letterGrid = document.getElementById("letterGrid");
+      LETTERS.forEach(function (l) {
+        var card = document.createElement("button");
+        card.className = "letter-card";
+        var big = document.createElement("span");
+        big.className = "big"; big.lang = "ar"; big.textContent = l.ar;
+        var nm = document.createElement("span");
+        nm.className = "nm";
+        var b = document.createElement("b"); b.textContent = l.name;
+        nm.appendChild(b);
+        nm.appendChild(document.createTextNode(" · " + l.zh));
+        card.appendChild(big); card.appendChild(nm);
+        card.setAttribute("aria-label", "字母 " + l.name + "，" + l.zh + "，点击听读音");
+        card.addEventListener("click", function () { playFile(l.f, null); });
+        letterGrid.appendChild(card);
+      });
+
+      /* ---------------- typing trainer ---------------- */
+      var tState = {
+        dictId: "letters", queue: [], idx: 0, typed: "", active: false,
+        correct: 0, wrong: 0, chars: 0, startTime: 0,
+        sound: true, dictation: false, shuffle: true, errors: {}
+      };
+      var typeMeaning = document.getElementById("typeMeaning");
+      var typeTranslit = document.getElementById("typeTranslit");
+      var wordDisplay = document.getElementById("wordDisplay");
+      var startBtn = document.getElementById("btnTypeStart");
+
+      var dictSwitch = document.getElementById("dictSwitch");
+      TYPE_DICTS.forEach(function (d) {
+        var b = document.createElement("button");
+        b.textContent = d.name;
+        b.setAttribute("aria-pressed", d.id === tState.dictId ? "true" : "false");
+        b.addEventListener("click", function () {
+          tState.dictId = d.id;
+          dictSwitch.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
+          b.setAttribute("aria-pressed", "true");
+          initTypeQueue();
+        });
+        dictSwitch.appendChild(b);
+      });
+
+      function currentTypeWord() { return tState.queue[tState.idx] || null; }
+      function updateTypeStats() {
+        document.getElementById("tsCorrect").textContent = tState.correct;
+        document.getElementById("tsWrong").textContent = tState.wrong;
+        document.getElementById("tsProgress").textContent = Math.min(tState.idx, tState.queue.length) + "/" + tState.queue.length;
+        var mins = tState.startTime ? (Date.now() - tState.startTime) / 60000 : 0;
+        document.getElementById("tsWpm").textContent = mins > 0 ? Math.round((tState.chars / 5) / mins) : 0;
+      }
+      function renderTypeWord() {
+        var w = currentTypeWord();
+        wordDisplay.innerHTML = "";
+        if (!w) return;
+        var target = w.ar;
+        for (var i = 0; i < target.length; i++) {
+          var s = document.createElement("span");
+          if (i < tState.typed.length) s.className = "ch " + (tState.typed[i] === target[i] ? "correct" : "wrong");
+          else if (i === tState.typed.length) s.className = "ch current";
+          else s.className = "ch pending";
+          s.textContent = (tState.dictation && i >= tState.typed.length) ? "ـ" : target[i];
+          wordDisplay.appendChild(s);
+        }
+      }
+      function loadTypeWord() {
+        var w = currentTypeWord();
+        if (!w) {
+          tState.active = false;
+          typeMeaning.textContent = "这一组打完了！换个词库或点「重来」再练一遍。";
+          typeTranslit.textContent = "";
+          wordDisplay.innerHTML = "";
+          startBtn.textContent = "开始";
+          updateTypeStats();
+          return;
+        }
+        tState.typed = "";
+        typeMeaning.textContent = w.zh;
+        typeTranslit.textContent = w.tr || "";
+        renderTypeWord();
+        updateTypeStats();
+        if (tState.sound) playFile(w.f, null);
+      }
+      function initTypeQueue(custom) {
+        var words = custom || TYPE_DICTS.filter(function (d) { return d.id === tState.dictId; })[0].words;
+        tState.queue = tState.shuffle && !custom ? shuffled(words) : words.slice();
+        tState.idx = 0; tState.correct = 0; tState.wrong = 0; tState.chars = 0;
+        tState.startTime = Date.now(); tState.active = true;
+        startBtn.textContent = "跳过";
+        loadTypeWord();
+      }
+      function renderErrors() {
+        var list = document.getElementById("errList");
+        var keys = Object.keys(tState.errors);
+        document.getElementById("errCount").textContent = keys.length ? "（" + keys.length + "）" : "";
+        list.innerHTML = "";
+        if (!keys.length) {
+          var empty = document.createElement("div");
+          empty.className = "err-empty";
+          empty.textContent = "打错的词会出现在这里，可以集中再练。";
+          list.appendChild(empty);
+          return;
+        }
+        keys.forEach(function (k) {
+          var w = tState.errors[k];
+          var row = document.createElement("div");
+          row.className = "err-item";
+          var zh = document.createElement("span"); zh.className = "zh"; zh.textContent = w.zh;
+          var ar = document.createElement("span"); ar.className = "ar"; ar.lang = "ar"; ar.textContent = w.ar;
+          var pb = document.createElement("button");
+          pb.className = "play";
+          pb.style.cssText = "flex:0 0 auto;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--teal-deep);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0";
+          pb.innerHTML = ICON_PLAY;
+          pb.setAttribute("aria-label", "播放：" + w.zh);
+          pb.addEventListener("click", function () { playFile(w.f, pb); });
+          row.appendChild(zh); row.appendChild(ar); row.appendChild(pb);
+          list.appendChild(row);
+        });
+      }
+      function handleTypeChar(ch) {
+        if (!tState.active) return;
+        var w = currentTypeWord();
+        if (!w) return;
+        if (!/[\u0600-\u06FF\u0750-\u077F ]/.test(ch)) return;
+        var target = w.ar;
+        if (ch === target[tState.typed.length]) {
+          tState.typed += ch;
+          tState.chars++;
+          renderTypeWord();
+          if (tState.typed.length === target.length) {
+            tState.correct++;
+            tState.idx++;
+            updateTypeStats();
+            setTimeout(loadTypeWord, 280);
+          }
+        } else {
+          tState.wrong++;
+          if (!tState.errors[w.ar]) { tState.errors[w.ar] = w; renderErrors(); }
+          tState.typed = "";
+          renderTypeWord();
+          wordDisplay.style.opacity = ".35";
+          setTimeout(function () { wordDisplay.style.opacity = "1"; }, 130);
+        }
+        updateTypeStats();
+      }
+      startBtn.addEventListener("click", function () {
+        if (!tState.active) initTypeQueue();
+        else { tState.idx++; loadTypeWord(); }
+      });
+      document.getElementById("btnTypeRestart").addEventListener("click", function () { initTypeQueue(); });
+      document.getElementById("btnTypeSpeak").addEventListener("click", function () {
+        var w = currentTypeWord();
+        if (w) playFile(w.f, null);
+      });
+      document.getElementById("btnPracticeErrors").addEventListener("click", function () {
+        var keys = Object.keys(tState.errors);
+        if (!keys.length) { toast("还没有错题，先练一组打字吧"); return; }
+        initTypeQueue(keys.map(function (k) { return tState.errors[k]; }));
+        document.getElementById("typing").scrollIntoView({ behavior: "smooth" });
+      });
+      document.getElementById("btnClearErrors").addEventListener("click", function () {
+        tState.errors = {};
+        renderErrors();
+      });
+      function bindToggle(id, key, label, onChange) {
+        var btn = document.getElementById(id);
+        btn.addEventListener("click", function () {
+          tState[key] = !tState[key];
+          btn.setAttribute("aria-pressed", tState[key] ? "true" : "false");
+          btn.classList.toggle("mastered", tState[key]);
+          btn.textContent = label + "：" + (tState[key] ? "开" : "关");
+          if (onChange) onChange();
+        });
+      }
+      bindToggle("togSound", "sound", "自动发音", null);
+      bindToggle("togDictation", "dictation", "默写", renderTypeWord);
+      bindToggle("togShuffle", "shuffle", "随机", null);
+      document.addEventListener("keydown", function (e) {
+        if (!tState.active || e.metaKey || e.ctrlKey || e.altKey) return;
+        var tag = (e.target && e.target.tagName) || "";
+        if (tag === "INPUT" || tag === "TEXTAREA") return;
+        if (e.key && e.key.length === 1) { e.preventDefault(); handleTypeChar(e.key); }
+      });
+
+      /* on-screen keyboard */
+      var OSK_ROWS = [
+        ["ض", "ص", "ث", "ق", "ف", "غ", "ع", "ه", "خ", "ح", "ج"],
+        ["ش", "س", "ي", "ب", "ل", "ا", "ت", "ن", "م", "ك", "ط"],
+        ["ئ", "ء", "ؤ", "ر", "لا", "ى", "ة", "و", "ز", "ظ"],
+        ["ذ", "د"]
+      ];
+      var osk = document.getElementById("osk");
+      OSK_ROWS.forEach(function (rowKeys, r) {
+        var row = document.createElement("div");
+        row.className = "osk-row";
+        rowKeys.forEach(function (k) {
+          var key = document.createElement("button");
+          key.type = "button";
+          key.className = "osk-key";
+          key.textContent = k;
+          key.setAttribute("aria-label", "输入 " + k);
+          key.addEventListener("pointerdown", function (ev) {
+            ev.preventDefault();
+            if (!tState.active) initTypeQueue();
+            if (k === "لا") { handleTypeChar("ل"); handleTypeChar("ا"); }
+            else handleTypeChar(k);
+          });
+          row.appendChild(key);
+        });
+        if (r === OSK_ROWS.length - 1) {
+          var space = document.createElement("button");
+          space.type = "button";
+          space.className = "osk-key space";
+          space.textContent = "空格";
+          space.addEventListener("pointerdown", function (ev) {
+            ev.preventDefault();
+            if (!tState.active) initTypeQueue();
+            handleTypeChar(" ");
+          });
+          row.appendChild(space);
+          var skip = document.createElement("button");
+          skip.type = "button";
+          skip.className = "osk-key special";
+          skip.textContent = "跳过";
+          skip.addEventListener("pointerdown", function (ev) {
+            ev.preventDefault();
+            if (tState.active) { tState.idx++; loadTypeWord(); }
+          });
+          row.appendChild(skip);
+        }
+        osk.appendChild(row);
+      });
+
+    </script>
+  </body>
+</html>
