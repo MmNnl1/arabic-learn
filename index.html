@@ -486,6 +486,16 @@
           { f: "t6", ar: "انعطف يمينا", tr: "inʿaṭif yamīnan", zh: "向右转" },
           { f: "t7", ar: "أحتاج إلى مساعدة", tr: "aḥtāju ilā musāʿada", zh: "我需要帮助" },
           { f: "t8", ar: "بكم هذا؟", tr: "bi-kam hādhā?", zh: "这个多少钱？" }
+        ]},
+        { id: "study", name: "学习课堂", ar: "التَّعَلُّم", phrases: [
+          { f: "s1", ar: "أَنَا أَتَعَلَّمُ اللُّغَةَ الْعَرَبِيَّةَ", tr: "anā ataʿallamu al-lughata al-ʿarabiyya", zh: "我正在学习阿拉伯语" },
+          { f: "s2", ar: "هَلْ يُمْكِنُكَ أَنْ تُعِيدَ ذٰلِكَ؟", tr: "hal yumkinuka an tuʿīda dhālika?", zh: "你能再说一遍吗？" },
+          { f: "s3", ar: "تَكَلَّمْ بِبُطْءٍ مِنْ فَضْلِكَ", tr: "takallam bi-buṭ'in min faḍlik", zh: "请说慢一点" },
+          { f: "s4", ar: "مَاذَا تَعْنِي هٰذِهِ الْكَلِمَةُ؟", tr: "mādhā taʿnī hādhihi al-kalima?", zh: "这个词是什么意思？" },
+          { f: "s5", ar: "كَيْفَ تُنْطَقُ هٰذِهِ الْكَلِمَةُ؟", tr: "kayfa tunṭaqu hādhihi al-kalima?", zh: "这个词怎么发音？" },
+          { f: "s6", ar: "أُرِيدُ أَنْ أُمَارِسَ الْمُحَادَثَةَ", tr: "urīdu an umārisa al-muḥādatha", zh: "我想练习会话" },
+          { f: "s7", ar: "هَلْ فَهِمْتَ الدَّرْسَ؟", tr: "hal fahimta ad-dars?", zh: "你听懂这课了吗？" },
+          { f: "s8", ar: "أَحْتَاجُ إِلَى مُرَاجَعَةِ الدَّرْسِ", tr: "aḥtāju ilā murājaʿati ad-dars", zh: "我需要复习这课" }
         ]}
       ];
 
@@ -521,7 +531,7 @@
       var BY_FILE = {};
       ALL.forEach(function (p) { BY_FILE[p.f] = p; });
 
-      var QUIZ_FILES = ["g1", "g2", "d1", "d4", "d5", "t2", "t3", "g8"];
+      var QUIZ_FILES = ["g1", "g2", "d1", "d4", "d5", "t2", "t3", "g8", "s1", "s4"];
 
       /* ---------------- icons ---------------- */
       var ICON_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
